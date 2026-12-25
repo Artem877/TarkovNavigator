@@ -74,6 +74,11 @@ jobs:
           $p = Start-Process -FilePath "$dir/TarkovNavigator.exe" -ArgumentList '--self-test' -PassThru
           if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'Installed test timeout' }
           if ($p.ExitCode -ne 0) { throw "Installed test exit $($p.ExitCode)" }
+      - name: Test installed updater with a synthetic previous version
+        env:
+          QT_QPA_PLATFORM: offscreen
+        shell: pwsh
+        run: python packaging/smoke_installed_update.py "$env:RUNNER_TEMP\navigator-installed"
       - uses: actions/upload-artifact@v4
         with:
           name: windows-installer
@@ -82,6 +87,8 @@ jobs:
             release-build/THIRD_PARTY_MANIFEST.json
             release-build/THIRD_PARTY_SOURCES.md
             release-build/*.tar.xz
+            release-build/TarkovNavigator-Manifest-v*.json
+            release-build/TarkovNavigator-Update-v*.zip
           if-no-files-found: error
   release:
     needs: [test, windows]
@@ -94,6 +101,19 @@ jobs:
         with:
           name: windows-installer
           path: release-assets
+      - name: Prepare optional delta from the previous release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION=$(python3 -c 'from settings_model import VERSION;print(VERSION)')
+          PREV=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 50 --json tagName --jq '.[].tagName' | python3 -c 'import sys;from update_check import version_key;v=version_key(sys.argv[1]);tags=sys.stdin.read().splitlines();valid=[];exec("for t in tags:\n try:\n  if version_key(t)<v:valid.append(t)\n except ValueError:pass");print(max(valid,key=version_key) if valid else "")' "$VERSION")
+          if [[ -n "$PREV" ]] && gh release download "$PREV" --repo "$GITHUB_REPOSITORY" --pattern "TarkovNavigator-Manifest-$PREV.json" --dir "$RUNNER_TEMP"; then
+            python3 packaging/make_delta.py "$RUNNER_TEMP/TarkovNavigator-Manifest-$PREV.json" "release-assets/TarkovNavigator-Manifest-v$VERSION.json" "release-assets/TarkovNavigator-Update-v$VERSION.zip" "release-assets/TarkovNavigator-Delta-$PREV-to-v$VERSION.zip"
+          else
+            echo "No compatible previous manifest; full update will be available."
+          fi
       - name: Create source ZIP and checksums
         shell: bash
         run: |
@@ -107,7 +127,7 @@ jobs:
           git archive --format=zip --prefix="TarkovNavigator-$VERSION/" -o "$ZIP" HEAD
           python3 -m zipfile -t "$ZIP"
           test -s "release-assets/TarkovNavigator-Setup-v$VERSION.exe"
-          (cd release-assets && sha256sum *.exe *.zip *.tar.xz THIRD_PARTY_*.json THIRD_PARTY_*.md > SHA256SUMS.txt)
+          (cd release-assets && sha256sum *.exe *.zip *.tar.xz TarkovNavigator-Manifest-*.json THIRD_PARTY_*.json THIRD_PARTY_*.md > SHA256SUMS.txt)
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
       - name: Publish new beta (never overwrite previous releases)
         env:

@@ -2,6 +2,9 @@
 import sys,subprocess,shutil,importlib.metadata as md
 from pathlib import Path
 import PySide6
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from update_bundle import create_manifest,write_manifest,MANIFEST
+from settings_model import VERSION
 from audit_runtime import trim_and_verify,collect_sources,manifest
 from PySide6.QtCore import qVersion
 ROOT=Path(__file__).resolve().parents[1]
@@ -35,7 +38,14 @@ def main():
         shutil.copy2(ROOT/name,app/name)
     shutil.copy2(ROOT/'docs/LICENSE_AUDIT.md',app/'LICENSE_AUDIT.md')
     release=ROOT/'release-build';collect_sources(app,release,v,pyside)
+    # Independent helper: no Qt, copied outside install directory before replacement.
+    subprocess.run([sys.executable,'-m','PyInstaller','--noconfirm','--clean','--onefile','--windowed','--noupx','--name','TarkovUpdater',str(ROOT/'update_worker.py')],cwd=ROOT,check=True)
+    shutil.copy2(ROOT/'dist/TarkovUpdater.exe',app/'TarkovUpdater.exe')
     inventory=manifest(app,removed);(app/'licenses'/'runtime-manifest.json').write_text(inventory,encoding='utf-8');(release/'THIRD_PARTY_MANIFEST.json').write_text(inventory,encoding='utf-8')
+    data=create_manifest(app,VERSION);write_manifest(app/MANIFEST,data);write_manifest(release/f'TarkovNavigator-Manifest-v{VERSION}.json',data)
+    import zipfile
+    with zipfile.ZipFile(release/f'TarkovNavigator-Update-v{VERSION}.zip','w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+        for name in data['files']:z.write(app/name,name)
     # Qt uses shared DLLs inside _internal; do not make a single self-extracting executable.
     assert (app/'TarkovNavigator.exe').is_file()
 if __name__=='__main__':main()

@@ -1,5 +1,5 @@
 #ifndef MyVersion
-  #define MyVersion "0.3.2"
+  #define MyVersion "0.3.3"
 #endif
 [Setup]
 AppId={{B56EA3B7-91C9-4492-8366-494AA16C3721}
@@ -32,6 +32,10 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Type: filesandordirs; Name: "{app}\_internal\PySide6"
 [Files]
 Source: "..\dist\TarkovNavigator\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+[UninstallDelete]
+Type: filesandordirs; Name: "{app}\_internal"
+Type: filesandordirs; Name: "{app}\licenses"
+Type: files; Name: "{app}\update-manifest.json"
 [Icons]
 Name: "{group}\Tarkov Navigator"; Filename: "{app}\TarkovNavigator.exe"
 Name: "{userdesktop}\Tarkov Navigator"; Filename: "{app}\TarkovNavigator.exe"; Tasks: desktopicon

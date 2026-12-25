@@ -1,3 +1,9 @@
+# v0.3.3 beta
+
+- In-app Windows update download and installation; no browser required after installing 0.3.3.
+- Versioned SHA-256 manifest, full and optional delta ZIPs, transactional replacement and rollback on failed startup self-test.
+- No continuous updater process.
+
 # v0.3.2 beta
 
 - MIT for original code only, bilingual legal notice and rights-holder contact.

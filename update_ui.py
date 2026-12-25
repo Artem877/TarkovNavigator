@@ -1,34 +1,92 @@
 """Lightweight in-app notifications; HTTPS metadata, user-approved browser download."""
-import json,sys
-from PySide6.QtCore import QObject,QTimer,QEvent,QUrl,Signal,Qt
+import json,sys,os,shutil,tempfile,subprocess,threading
+from pathlib import Path
+from PySide6.QtCore import QObject,QTimer,QEvent,QUrl,Signal,Qt,QThread
 from PySide6.QtNetwork import QNetworkAccessManager,QNetworkRequest,QNetworkReply
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QDialog,QLabel,QVBoxLayout,QHBoxLayout,QPlainTextEdit,QPushButton,QApplication
+from PySide6.QtWidgets import QDialog,QLabel,QVBoxLayout,QHBoxLayout,QPlainTextEdit,QPushButton,QApplication,QProgressBar,QMessageBox
 from i18n import english
 from theme import brand_header,app_icon
 from settings_model import VERSION,OFFICIAL_REPO
 from update_check import latest_release,version_key
+from update_bundle import MANIFEST,HELPER,read_manifest
+from update_download import prepare
 
 def l(ru,en):return en if english() else ru
 
+class DownloadThread(QThread):
+    progress=Signal(object,object);ready=Signal(object);failed=Signal(str)
+    def __init__(self,release,root,work,parent):
+        super().__init__(parent);self.release=release;self.root=root;self.work=work;self.cancel=threading.Event()
+    def run(self):
+        try:self.ready.emit(prepare(self.release,self.root,self.work,self.cancel,self.progress.emit))
+        except Exception as e:self.failed.emit(str(e))
+
 class UpdateDialog(QDialog):
     def __init__(self,parent,release):
-        super().__init__(parent);self.release=release;self.skip=False
+        super().__init__(parent);self.release=release;self.skip=False;self.worker=None;self.work=None;self.verified=None
         self.setWindowIcon(app_icon());self.setWindowTitle(l('Обновление доступно','Update available'));self.resize(570,420)
         root=QVBoxLayout(self);root.setContentsMargins(20,20,20,20);root.setSpacing(12)
         root.addWidget(brand_header(l('Доступна новая версия','A new version is available'),'TARKOV NAVIGATOR'))
         label=QLabel(f'v{VERSION}  →  {release.tag}'+(' · beta' if release.beta else ''));label.setObjectName('heading');root.addWidget(label)
-        message=QLabel(l('Прогресс и настройки хранятся отдельно. Скачай обновление и закрой Navigator перед установкой.','Progress and settings are stored separately. Download the update and close Navigator before installation.'));message.setWordWrap(True);root.addWidget(message)
+        message=QLabel(l('Прогресс и настройки хранятся отдельно. Встроенное обновление проверяет файлы и перезапускает Navigator.','Progress and settings are stored separately. In-app updates verify files and restart Navigator.'));message.setWordWrap(True);root.addWidget(message)
         notes=QPlainTextEdit();notes.setReadOnly(True);notes.setPlainText(release.notes or l('Подробности на GitHub.','See GitHub for details.'));root.addWidget(notes,1)
         links=QHBoxLayout();root.addLayout(links)
         page=QPushButton(l('Страница релиза','Release page'));page.clicked.connect(lambda:QDesktopServices.openUrl(QUrl(release.url)));links.addWidget(page)
-        if release.installer and sys.platform=='win32':
+        self.root_dir=Path(sys.executable).resolve().parent
+        v='.'.join(map(str,version_key(release.tag)))
+        self.in_app=(sys.platform=='win32' and getattr(sys,'frozen',False) and (self.root_dir/MANIFEST).is_file() and (self.root_dir/HELPER).is_file() and all(x in release.assets for x in ('SHA256SUMS.txt',f'TarkovNavigator-Manifest-v{v}.json',f'TarkovNavigator-Update-v{v}.zip')))
+        if self.in_app:
+            self.update_button=QPushButton(l('Обновить в приложении','Update in app'));self.update_button.setObjectName('primary');self.update_button.clicked.connect(self.begin_or_apply);links.addWidget(self.update_button)
+        elif release.installer and sys.platform=='win32':
             b=QPushButton(l('Скачать установщик','Download installer'));b.setObjectName('primary');b.clicked.connect(lambda:QDesktopServices.openUrl(QUrl(release.installer)));links.addWidget(b)
         links.addStretch()
+        self.progress=QProgressBar();self.progress.setRange(0,100);self.progress.hide();root.addWidget(self.progress)
+        self.status=QLabel('');self.status.setWordWrap(True);root.addWidget(self.status)
         bottom=QHBoxLayout();root.addLayout(bottom)
-        skip=QPushButton(l('Пропустить эту версию','Skip this version'));skip.clicked.connect(self.skip_version);bottom.addWidget(skip);bottom.addStretch()
-        later=QPushButton(l('Позже','Later'));later.clicked.connect(self.reject);bottom.addWidget(later)
+        self.skip_button=QPushButton(l('Пропустить эту версию','Skip this version'));self.skip_button.clicked.connect(self.skip_version);bottom.addWidget(self.skip_button);bottom.addStretch()
+        self.later=QPushButton(l('Позже','Later'));self.later.clicked.connect(self.reject);bottom.addWidget(self.later)
     def skip_version(self):self.skip=True;self.accept()
+    def begin_or_apply(self):
+        if self.verified:
+            # Run a copy of the bundled updater outside the installed directory, never a downloaded helper.
+            try:
+                helper=self.work/HELPER;shutil.copy2(self.root_dir/HELPER,helper)
+                _,manifest_sha,archive_sha=self.verified
+                env=os.environ.copy();env['PYINSTALLER_RESET_ENVIRONMENT']='1'
+                subprocess.Popen([str(helper),'--root',str(self.root_dir),'--work',str(self.work),'--pid',str(os.getpid()),'--manifest-sha',manifest_sha,'--archive-sha',archive_sha],cwd=str(self.work),env=env)
+            except OSError as e:self.status.setText(str(e));return
+            window=self.parentWidget();self.work=None;self.accept();window.exit_app();return
+        if self.worker and self.worker.isRunning():return
+        try:
+            current=read_manifest(self.root_dir/MANIFEST)
+            if version_key(current['version'])!=version_key(VERSION):raise ValueError('Local manifest does not match app version')
+            base=Path(os.environ.get('LOCALAPPDATA',tempfile.gettempdir()))/'TarkovNavigator-updates';base.mkdir(parents=True,exist_ok=True)
+            for previous in base.iterdir():
+                if previous.is_dir() and previous.name.startswith('update-') and (previous/'success').is_file():shutil.rmtree(previous,ignore_errors=True)
+            self.work=Path(tempfile.mkdtemp(prefix='update-',dir=base))
+        except (OSError,ValueError) as e:self.status.setText(str(e));return
+        self.worker=DownloadThread(self.release,self.root_dir,self.work,self);self.worker.progress.connect(self.on_progress);self.worker.ready.connect(self.on_ready);self.worker.failed.connect(self.on_fail)
+        self.worker.finished.connect(self.download_finished);self.update_button.setEnabled(False);self.skip_button.setEnabled(False);self.later.setText(l('Отменить','Cancel'));self.progress.show();self.progress.setRange(0,0);self.status.setText(l('Скачивание и проверка файлов…','Downloading and verifying files…'));self.worker.start()
+    def on_progress(self,n,total):
+        if total:self.progress.setRange(0,100);self.progress.setValue(min(100,int(100*n/total)))
+        self.status.setText(l(f'Загружено {n/1048576:.1f} МБ',f'Downloaded {n/1048576:.1f} MB'))
+    def on_ready(self,result):
+        self.verified=result;self.progress.setRange(0,100);self.progress.setValue(100);self.status.setText(l('Файлы проверены. Можно установить и перезапустить.','Files verified. Ready to install and restart.'));self.update_button.setText(l('Установить и перезапустить','Install and restart'))
+    def on_fail(self,error):
+        self.status.setText(l('Обновление не применено: ','Update not applied: ')+error);self.progress.hide()
+        if self.work:shutil.rmtree(self.work,ignore_errors=True);self.work=None
+    def download_finished(self):
+        self.update_button.setEnabled(True);self.skip_button.setEnabled(True);self.later.setEnabled(True);self.later.setText(l('Позже','Later'))
+    def reject(self):
+        if self.worker and self.worker.isRunning():
+            self.worker.cancel.set();self.later.setEnabled(False);self.status.setText(l('Отмена загрузки…','Cancelling download…'));return
+        if self.work:shutil.rmtree(self.work,ignore_errors=True);self.work=None
+        super().reject()
+    def closeEvent(self,event):
+        if self.worker and self.worker.isRunning():self.reject();event.ignore();return
+        if self.work:shutil.rmtree(self.work,ignore_errors=True);self.work=None
+        super().closeEvent(event)
 
 class UpdateService(QObject):
     completed=Signal(str)

@@ -1,6 +1,6 @@
 """Public release metadata only; never execute downloaded code."""
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass,field
 
 def parse_repo(value):
     s=value.strip().rstrip('/')
@@ -20,6 +20,7 @@ class Release:
     installer: str
     url: str
     beta: bool
+    assets: dict=field(default_factory=dict)
 
 def latest_release(releases,repo,include_beta=True):
     repo=parse_repo(repo)
@@ -33,8 +34,9 @@ def latest_release(releases,repo,include_beta=True):
         filename=f'TarkovNavigator-Setup-v{version}.exe'
         assets=r.get('assets') or []
         installer=base+f'download/{tag}/{filename}' if isinstance(assets,list) and any(isinstance(a,dict) and a.get('name')==filename and a.get('state')=='uploaded' for a in assets) else ''
+        safe_assets={a['name']:{'size':a.get('size'), 'digest':a.get('digest')} for a in assets if isinstance(a,dict) and isinstance(a.get('name'),str) and a.get('state')=='uploaded'} if isinstance(assets,list) else {}
         notes=r.get('body') or ''
-        candidates.append((key,Release(tag,str(notes)[:5000],installer,base+'tag/'+tag,bool(r.get('prerelease')))))
+        candidates.append((key,Release(tag,str(notes)[:5000],installer,base+'tag/'+tag,bool(r.get('prerelease')),safe_assets)))
     if not candidates:raise ValueError('No published version tags')
     return max(candidates,key=lambda x:x[0])[1]
 

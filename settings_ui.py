@@ -54,7 +54,7 @@ class SettingsDialog(QDialog):
             editor=QKeySequenceEdit(QKeySequence(self.prefs['key_'+k]));editor.setMaximumSequenceLength(1);editor.setClearButtonEnabled(True);self.keys[k]=editor;kform.addRow(title,editor)
         reset=QPushButton(l('Сбросить клавиши','Reset shortcuts'));reset.clicked.connect(lambda:[e.setKeySequence(QKeySequence(SHORTCUT_DEFAULTS[k])) for k,e in self.keys.items()]);kform.addRow(reset)
         kform.addRow(muted(l('Работают только в окнах Navigator. Не перехватывают клавиши в игре. Пустое поле отключает сочетание.','Shortcuts work only in Navigator windows, never intercept keys in the game. Clear to disable.')));tabs.addTab(keypage,l('Клавиши','Shortcuts'))
-        update=QWidget();u=QVBoxLayout(update);u.setContentsMargins(12,12,12,12);u.addWidget(muted(l('Проверка на GitHub при запуске и раз в 6 часов. Только уведомление — установка по твоему решению.','Checks GitHub on startup and every 6 hours. Notification only; you decide whether to install.')))
+        update=QWidget();u=QVBoxLayout(update);u.setContentsMargins(12,12,12,12);u.addWidget(muted(l('Проверка на GitHub при запуске и раз в 6 часов. Встроенное обновление по твоему решению.','Checks GitHub on startup and every 6 hours. In-app updates only with your approval.')))
         self.auto_update=QCheckBox(l('Автоматически проверять обновления','Check automatically'));self.auto_update.setChecked(self.prefs['auto_update']);u.addWidget(self.auto_update)
         self.beta=QCheckBox(l('Показывать бета-версии','Include beta releases'));self.beta.setChecked(self.prefs['include_beta']);u.addWidget(self.beta)
         self.repo=QLineEdit(self.prefs['release_repo'] or OFFICIAL_REPO);self.repo.setText(OFFICIAL_REPO);self.repo.setReadOnly(True);u.addWidget(self.repo)
@@ -85,7 +85,10 @@ class SettingsDialog(QDialog):
             from PySide6.QtNetwork import QNetworkReply
             if reply.error()!=QNetworkReply.NoError:raise ValueError(reply.errorString())
             release=latest_release(json.loads(bytes(reply.readAll())),OFFICIAL_REPO,self.beta.isChecked());tag=release.tag;newer=version_key(tag)>version_key(VERSION)
-            if newer:self.release_url=release.url
+            if newer:
+                self.release_url=release.url
+                if self.window.updates:
+                    self.window.updates.pending=release;self.window.updates.shown.discard(release.tag)
             self.update_result.setText(l(f'Доступна версия {tag}.',f'Version {tag} is available.') if newer else l(f'Новых версий нет ({tag}).',f'No newer version ({tag}).'))
         except (ValueError,KeyError,TypeError) as e:self.update_result.setText(l('Не удалось проверить: ','Could not check: ')+str(e))
         finally:reply.deleteLater();self.reply=None;self.check_button.setEnabled(True)

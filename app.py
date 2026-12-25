@@ -30,6 +30,7 @@ class Window(QMainWindow):
         self.statusBar().showMessage(tr('Карты и задания работают независимо. Проверка вещей — через необязательный файл схрона.'))
         settings=self.menuBar().addMenu(tr('Настройки'))
         settings.addAction(tr('Настройки'),self.open_settings)
+        self.tutorial_action=settings.addAction('Tutorial' if english() else 'Обучение',lambda:self.open_tutorial())
         settings.addAction(tr('О приложении'),self.open_about)
         settings.addSeparator()
         settings.addAction('Exit' if english() else 'Выход',self.exit_app)
@@ -37,7 +38,7 @@ class Window(QMainWindow):
             try:self.restoreGeometry(QByteArray.fromBase64(self.prefs['geometry'].encode('ascii')))
             except (ValueError,TypeError):pass
         self.apply_preferences()
-        self.updates=None
+        self.updates=None;self.tutorial_dialog=None;self._tutorial_startup=False;self._tutorial_shown_session=False
 
     def choose_snapshot(self):
         path,_=QFileDialog.getOpenFileName(self,tr('Сохранённый проект Stash Lab'),'',tr('Проект JSON (*.json)'))
@@ -87,6 +88,30 @@ class Window(QMainWindow):
         self.restore_from_tray()
         SettingsDialog(self).exec()
         if self.updates:self.updates.start();self.updates.try_show()
+    def showEvent(self,event):
+        super().showEvent(event)
+        if getattr(self,'_tutorial_startup',False):
+            QTimer.singleShot(0,self.maybe_show_tutorial)
+    def maybe_show_tutorial(self):
+        if self.isVisible() and not self._tray_hidden and not self.prefs['tutorial_seen'] and not self._tutorial_shown_session:
+            self.open_tutorial()
+    def open_tutorial(self,parent=None):
+        if self.tutorial_dialog is not None:
+            self.tutorial_dialog.raise_();self.tutorial_dialog.activateWindow();return self.tutorial_dialog
+        from tutorial_ui import TutorialDialog
+        self._tutorial_shown_session=True
+        dialog=TutorialDialog(parent or self);self.tutorial_dialog=dialog
+        dialog.finished.connect(self.finish_tutorial);dialog.show();dialog.raise_();dialog.activateWindow()
+        return dialog
+    def finish_tutorial(self,_result):
+        dialog=self.tutorial_dialog;self.tutorial_dialog=None
+        # Both Skip/close and Finish suppress the first-run prompt. Replay stays available.
+        try:
+            if not self.prefs['tutorial_seen']:self.prefs.save({'tutorial_seen':True})
+        except OSError:
+            self.statusBar().showMessage('Could not save tutorial preference.' if english() else 'Не удалось сохранить отметку обучения.',7000)
+        if dialog is not None:dialog.deleteLater()
+        if self.updates:QTimer.singleShot(0,self.updates.try_show)
     def open_about(self):
         AboutDialog(self).exec()
     def open_data_folder(self):
@@ -148,6 +173,7 @@ class Window(QMainWindow):
         self.raise_();self.activateWindow()
         if self._pending_start_view:
             self._pending_start_view=False;self.open_maps()
+        if self._tutorial_startup:QTimer.singleShot(0,self.maybe_show_tutorial)
     def changeEvent(self,event):
         super().changeEvent(event)
         if event.type()==QEvent.WindowStateChange and hasattr(self,'prefs') and self.isMinimized() and self.prefs['minimize_to_tray']:
@@ -189,6 +215,7 @@ def main():
         if qt_translator.load('qtbase_ru',QLibraryInfo.path(QLibraryInfo.TranslationsPath)):app.installTranslator(qt_translator)
     app.setStyle('Fusion');app.setPalette(palette());app.setWindowIcon(app_icon());app.setStyleSheet(STYLE)
     window=Window(prefs=prefs)
+    window._tutorial_startup=True
     if prefs['start_hidden'] and window.hide_to_tray():window._pending_start_view=prefs['start_view']=='maps'
     else:
         window.show()

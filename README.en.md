@@ -10,13 +10,14 @@
 ![Code MIT](https://img.shields.io/badge/Code-MIT-green) ![Maps CC BY-NC-SA](https://img.shields.io/badge/Maps-CC%20BY--NC--SA%204.0-E5B775)
 [Project website](https://artem877.github.io/TarkovNavigator/?lang=en) · [Press kit](docs/press/README.md)
 
-![Windows EXE v0.3.3 downloads](https://img.shields.io/github/downloads/Artem877/TarkovNavigator/v0.3.3/TarkovNavigator-Setup-v0.3.3.exe?label=Windows%20EXE%20v0.3.3)
+![Windows EXE v0.3.4 downloads](https://img.shields.io/github/downloads/Artem877/TarkovNavigator/v0.3.4/TarkovNavigator-Setup-v0.3.4.exe?label=Windows%20EXE%20v0.3.4)
 
 </div>
 
-A standalone desktop companion for Escape from Tarkov on Windows 11. Version 0.3.3 beta; Russian and English UI.
+A standalone desktop companion for Escape from Tarkov on Windows 11. Version 0.3.4 beta; Russian and English UI.
 
 ## Features
+- Optional first-run tutorial with eight illustrated steps, skip and replay via Settings → Tutorial.
 - Searchable snapshot of 506 quests (235 with known map coordinates).
 - Community maps, spawn areas, extracts, manual objective selection and approximate visit-order planning.
 - Quest dependencies, separate pinnable quest cards and raid preparation checklists.
@@ -33,10 +34,12 @@ Maps are supplied under CC BY-NC-SA 4.0 and upstream authors' anti-cheat restric
 [Russian README](README.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/Artem877/TarkovNavigator/issues)
 
 ## Windows x64 installer
-Download `TarkovNavigator-Setup-v0.3.3.exe` from [Releases](https://github.com/Artem877/TarkovNavigator/releases), run the installer and launch from Start. No separate Python installation or admin rights required. The installer is unsigned; verify its SHA-256 in the release. Source ZIP remains available. Update notices check GitHub at startup and every six hours when enabled; the user decides whether to download and install. Installed builds can download a verified full or compatible delta ZIP, apply it and restart inside the app; failed update self-tests trigger rollback. No persistent updater service. Close the app (including its tray icon) before installing updates. Progress lives separately in AppData.
+Download `TarkovNavigator-Setup-v0.3.4.exe` from [Releases](https://github.com/Artem877/TarkovNavigator/releases), run the installer and launch from Start. No separate Python installation or admin rights required. The installer is unsigned; verify its SHA-256 in the release. Source ZIP remains available. Update notices check GitHub at startup and every six hours when enabled; the user decides whether to download and install. Installed builds can download a verified full or compatible delta ZIP, apply it and restart inside the app; failed update self-tests trigger rollback. No persistent updater service. Close the app (including its tray icon) before installing updates. Progress lives separately in AppData.
 
 ![Quest catalog](docs/screenshots/quests.png)
 ![Map planner](docs/screenshots/maps.png)
+
+[View the tutorial preview](docs/tutorial-preview.png).
 
 ## Licensing and contact
 [MIT code license](LICENSE) · [Third-party notices](LICENSES.md) · [License review](docs/LICENSE_AUDIT.md) · [Legal notice](LEGAL.md) · [Rights holders](RIGHTS.md) · [Contributing](CONTRIBUTING.md)

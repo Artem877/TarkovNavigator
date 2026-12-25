@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def main():
     if sys.platform!='win32':raise SystemExit('Windows x64 only')
     command=[sys.executable,'-m','PyInstaller','--noconfirm','--clean','--onedir','--windowed','--noupx','--name','TarkovNavigator','--icon',str(ROOT/'assets/navigator.ico'),'--exclude-module','tkinter']
-    for name in ('assets','maps','guide_index.json','map_index.json','quest_index.json','translations_en.json','verified_guides.json','windows_ocr.ps1','LICENSES.md','MAPS.md'):
+    for name in ('assets','maps','docs/screenshots','guide_index.json','map_index.json','quest_index.json','translations_en.json','verified_guides.json','windows_ocr.ps1','LICENSES.md','MAPS.md'):
         path=ROOT/name;command+=['--add-data',f'{path}{__import__("os").pathsep}{name if path.is_dir() else "."}']
     subprocess.run(command+[str(ROOT/'app.py')],cwd=ROOT,check=True)
     app=ROOT/'dist/TarkovNavigator';removed=trim_and_verify(app);notices=app/'licenses';notices.mkdir(exist_ok=True)

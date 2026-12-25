@@ -16,6 +16,12 @@ def run():
         w.open_maps();app.processEvents();assert w.raid_window is not None
         w.open_tree();app.processEvents();assert w.tree_window is not None
         assert Path(__file__).with_name('windows_ocr.ps1').is_file()
+        from tutorial_ui import STEPS
+        guide=w.open_tutorial();app.processEvents()
+        for i in range(len(STEPS)):
+            assert guide.index==i and not guide.image.pixmap.isNull()
+            guide.advance()
+        assert w.prefs['tutorial_seen'] and w.tutorial_dialog is None
         from PySide6.QtGui import QImageReader
         formats={bytes(x).decode() for x in QImageReader.supportedImageFormats()}
         assert {'png','jpeg','webp'}.issubset(formats),formats

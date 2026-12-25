@@ -1,8 +1,8 @@
 """Local preferences and explicit, per-user Windows startup registration."""
 import json,sys,subprocess,zipfile
 from pathlib import Path
-DEFAULTS={'language':'ru','tray':False,'close_to_tray':False,'minimize_to_tray':False,'start_hidden':False,'remember_window':True,'start_view':'quests','geometry':''}
-VERSION='0.3.3'
+DEFAULTS={'language':'ru','tray':False,'close_to_tray':False,'minimize_to_tray':False,'start_hidden':False,'remember_window':True,'start_view':'quests','geometry':'','tutorial_seen':False}
+VERSION='0.3.4'
 OFFICIAL_REPO='Artem877/TarkovNavigator'
 SHORTCUT_DEFAULTS={'maps':'Ctrl+M','tree':'Ctrl+T','import':'Ctrl+I','search':'Ctrl+F','card':'Ctrl+K'}
 DEFAULTS.update({'opacity':100,'scale':100,'pin_cards':False,'release_repo':OFFICIAL_REPO,'auto_update':True,'include_beta':True,'skipped_update':'',**{'key_'+k:v for k,v in SHORTCUT_DEFAULTS.items()}})

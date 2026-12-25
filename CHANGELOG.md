@@ -1,3 +1,9 @@
+# v0.3.4 beta
+
+- Optional eight-step first-run tutorial in Russian and English, with real example screenshots.
+- Skip, back/next, enlarge illustrations, and replay from the Settings menu or General settings.
+- Local tutorial preference only; existing quest and raid progress stay unchanged.
+
 # v0.3.3 beta
 
 - In-app Windows update download and installation; no browser required after installing 0.3.3.

@@ -1,0 +1,66 @@
+name: Test and publish beta ZIP
+on:
+  push:
+    branches: [main]
+    paths: ['settings_model.py', '.github/workflows/release.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: navigator-release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Unit tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m unittest discover -p 'test_*.py'
+      - name: Interface smoke tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+          XDG_DATA_HOME: ${{ runner.temp }}/navigator-data
+        run: |
+          set -e
+          for script in smoke_*.py; do python "$script"; done
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create ZIP from tracked files
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION=$(python3 -c 'from settings_model import VERSION;print(VERSION)')
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if git ls-files | grep -Eq '(^|/)(personal_progress|quest_status\.json|raid_progress\.json|settings\.json|\.env)(/|$)'; then
+            echo "Unexpected personal data in release"; exit 1
+          fi
+          ZIP="$RUNNER_TEMP/TarkovNavigator-v$VERSION.zip"
+          git archive --format=zip --prefix="TarkovNavigator-$VERSION/" -o "$ZIP" HEAD
+          python3 -m zipfile -t "$ZIP"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
+      - name: Publish new beta (never overwrite previous releases)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="v$VERSION"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; no changes made."
+          else
+            gh release create "$TAG" "$ZIP" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Tarkov Navigator $TAG beta" --prerelease --notes-file RELEASE_NOTES.md
+          fi

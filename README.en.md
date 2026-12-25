@@ -8,6 +8,10 @@
 [Download for Windows](https://github.com/Artem877/TarkovNavigator/releases) · [Русский](README.md) · [Rights holders](RIGHTS.md)
 
 ![Code MIT](https://img.shields.io/badge/Code-MIT-green) ![Maps CC BY-NC-SA](https://img.shields.io/badge/Maps-CC%20BY--NC--SA%204.0-E5B775)
+[Project website](https://artem877.github.io/TarkovNavigator/?lang=en) · [Press kit](docs/press/README.md)
+
+![Windows EXE v0.3.3 downloads](https://img.shields.io/github/downloads/Artem877/TarkovNavigator/v0.3.3/TarkovNavigator-Setup-v0.3.3.exe?label=Windows%20EXE%20v0.3.3)
+
 </div>
 
 A standalone desktop companion for Escape from Tarkov on Windows 11. Version 0.3.3 beta; Russian and English UI.

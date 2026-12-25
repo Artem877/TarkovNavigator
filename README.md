@@ -15,6 +15,10 @@
 
 [Установка](#установка-на-windows-11-x64) · [Интерфейс](#интерфейс) · [Сообщить об ошибке](https://github.com/Artem877/TarkovNavigator/issues/new?template=bug.yml) · [Правообладателям](RIGHTS.md)
 
+[Сайт проекта](https://artem877.github.io/TarkovNavigator/) · [Пресс-кит](docs/press/README.md)
+
+![Windows EXE v0.3.3 downloads](https://img.shields.io/github/downloads/Artem877/TarkovNavigator/v0.3.3/TarkovNavigator-Setup-v0.3.3.exe?label=Windows%20EXE%20v0.3.3)
+
 </div>
 
 <img src="docs/screenshots/maps.png" width="100%" alt="Карта и планирование рейда в Navigator">

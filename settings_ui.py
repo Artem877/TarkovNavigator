@@ -7,7 +7,7 @@ from PySide6.QtWidgets import *
 from i18n import english
 from theme import brand_header,app_icon
 from settings_model import VERSION,make_backup,startup_command,SHORTCUT_DEFAULTS,OFFICIAL_REPO
-from update_check import parse_repo,version_key,latest_tag
+from update_check import parse_repo,version_key,latest_release
 
 def l(ru,en):return en if english() else ru
 def muted(s):
@@ -54,8 +54,10 @@ class SettingsDialog(QDialog):
             editor=QKeySequenceEdit(QKeySequence(self.prefs['key_'+k]));editor.setMaximumSequenceLength(1);editor.setClearButtonEnabled(True);self.keys[k]=editor;kform.addRow(title,editor)
         reset=QPushButton(l('Сбросить клавиши','Reset shortcuts'));reset.clicked.connect(lambda:[e.setKeySequence(QKeySequence(SHORTCUT_DEFAULTS[k])) for k,e in self.keys.items()]);kform.addRow(reset)
         kform.addRow(muted(l('Работают только в окнах Navigator. Не перехватывают клавиши в игре. Пустое поле отключает сочетание.','Shortcuts work only in Navigator windows, never intercept keys in the game. Clear to disable.')));tabs.addTab(keypage,l('Клавиши','Shortcuts'))
-        update=QWidget();u=QVBoxLayout(update);u.setContentsMargins(12,12,12,12);u.addWidget(muted(l('Проверка релизов на GitHub выполняется только по кнопке. Обновления скачиваются и устанавливаются вручную.','Check GitHub releases on request. Downloads and installations are manual.')))
-        self.repo=QLineEdit(self.prefs['release_repo'] or OFFICIAL_REPO);self.repo.setPlaceholderText('owner/repository');u.addWidget(self.repo)
+        update=QWidget();u=QVBoxLayout(update);u.setContentsMargins(12,12,12,12);u.addWidget(muted(l('Проверка на GitHub при запуске и раз в 6 часов. Только уведомление — установка по твоему решению.','Checks GitHub on startup and every 6 hours. Notification only; you decide whether to install.')))
+        self.auto_update=QCheckBox(l('Автоматически проверять обновления','Check automatically'));self.auto_update.setChecked(self.prefs['auto_update']);u.addWidget(self.auto_update)
+        self.beta=QCheckBox(l('Показывать бета-версии','Include beta releases'));self.beta.setChecked(self.prefs['include_beta']);u.addWidget(self.beta)
+        self.repo=QLineEdit(self.prefs['release_repo'] or OFFICIAL_REPO);self.repo.setText(OFFICIAL_REPO);self.repo.setReadOnly(True);u.addWidget(self.repo)
         self.check_button=QPushButton(l('Проверить обновления','Check for updates'));self.check_button.clicked.connect(self.check_update);u.addWidget(self.check_button);self.update_result=muted('');u.addWidget(self.update_result)
         self.release_link=QPushButton(l('Открыть страницу релизов','Open release page'));self.release_link.setEnabled(False);self.release_link.clicked.connect(self.open_release);u.addWidget(self.release_link);u.addStretch();tabs.addTab(update,l('Обновления','Updates'))
         self.reply=None;self.release_url=''
@@ -82,7 +84,8 @@ class SettingsDialog(QDialog):
         try:
             from PySide6.QtNetwork import QNetworkReply
             if reply.error()!=QNetworkReply.NoError:raise ValueError(reply.errorString())
-            tag=latest_tag(json.loads(bytes(reply.readAll())));newer=version_key(tag)>version_key(VERSION)
+            release=latest_release(json.loads(bytes(reply.readAll())),OFFICIAL_REPO,self.beta.isChecked());tag=release.tag;newer=version_key(tag)>version_key(VERSION)
+            if newer:self.release_url=release.url
             self.update_result.setText(l(f'Доступна версия {tag}.',f'Version {tag} is available.') if newer else l(f'Новых версий нет ({tag}).',f'No newer version ({tag}).'))
         except (ValueError,KeyError,TypeError) as e:self.update_result.setText(l('Не удалось проверить: ','Could not check: ')+str(e))
         finally:reply.deleteLater();self.reply=None;self.check_button.setEnabled(True)
@@ -98,7 +101,7 @@ class SettingsDialog(QDialog):
     def save(self):
         new={'language':self.language.currentData(),'start_view':self.view.currentData(),'remember_window':self.remember.isChecked(),'tray':self.tray.isChecked(),'close_to_tray':self.close_tray.isChecked(),'minimize_to_tray':self.min_tray.isChecked(),'start_hidden':self.start_hidden.isChecked()}
         try:
-            new.update({'opacity':self.opacity.value(),'scale':self.scale.value(),'pin_cards':self.pin.isChecked(),'release_repo':parse_repo(self.repo.text()) if self.repo.text().strip() else ''})
+            new.update({'opacity':self.opacity.value(),'scale':self.scale.value(),'pin_cards':self.pin.isChecked(),'release_repo':OFFICIAL_REPO,'auto_update':self.auto_update.isChecked(),'include_beta':self.beta.isChecked()})
             shortcuts=[e.keySequence().toString(QKeySequence.PortableText) for e in self.keys.values()]
             used=[k for k in shortcuts if k]
             if len(used)!=len(set(used)):raise ValueError(l('Сочетания клавиш не должны повторяться.','Shortcuts must be unique.'))
@@ -123,8 +126,8 @@ class AboutDialog(QDialog):
         root.addWidget(muted(l('Неофициальный локальный помощник игрока Escape from Tarkov.','Unofficial local companion for Escape from Tarkov.')))
         text=QTextBrowser();text.setOpenExternalLinks(True);root.addWidget(text,1)
         text.setHtml(l(
-            '<h3>Возможности</h3><p>Карты, квесты, дерево зависимостей, подготовка и план маршрута. Ручной прогресс.</p><h3>Конфиденциальность</h3><p>Нет доступа к процессу игры, телеметрии и фонового опроса. Маршрут приблизительный.</p><h3>Источники и лицензии</h3>',
-            '<h3>Features</h3><p>Maps, quests, dependency tree, preparation and route planning. Manual progress.</p><h3>Privacy</h3><p>No game process access, telemetry or background polling. Routes are approximate.</p><h3>Sources and licenses</h3>')+
+            '<h3>Возможности</h3><p>Карты, квесты, дерево зависимостей, подготовка и план маршрута. Ручной прогресс.</p><h3>Конфиденциальность</h3><p>Нет доступа к процессу игры и телеметрии. Проверка обновлений обращается только к GitHub, если включена. Маршрут приблизительный.</p><h3>Источники и лицензии</h3>',
+            '<h3>Features</h3><p>Maps, quests, dependency tree, preparation and route planning. Manual progress.</p><h3>Privacy</h3><p>No game process access or telemetry. Update checks contact GitHub only when enabled. Routes are approximate.</p><h3>Sources and licenses</h3>')+
             '<p><a href="https://tarkov.dev/">Tarkov.dev</a> · <a href="https://github.com/the-hideout/tarkov-dev-svg-maps">Shebuka / Tarkov.dev SVG Maps</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><br><a href="https://doc.qt.io/qtforpython-6/">PySide6 / Qt</a> (LGPL/GPL)</p>'+
             l('<p>Не связан с Battlestate Games. База PvP — снимок, не актуализация в реальном времени. Сведения о лицензиях приложены в MAPS.md.</p>','<p>Not affiliated with Battlestate Games. PvP database snapshot, not live updates. License details in MAPS.md.</p>')+
             f'<p>Python {sys.version.split()[0]} · Qt {qVersion()}</p>')

@@ -1,17 +1,14 @@
-name: Test and publish beta ZIP
+name: Test and publish Windows beta
 on:
   push:
     branches: [main]
     paths: ['settings_model.py', '.github/workflows/release.yml']
   workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
   group: navigator-release
   cancel-in-progress: false
-
 jobs:
   test:
     runs-on: ubuntu-24.04
@@ -36,14 +33,64 @@ jobs:
         run: |
           set -e
           for script in smoke_*.py; do python "$script"; done
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Install build dependencies
+        run: python -m pip install -r requirements.txt "pyinstaller>=6.12,<7"
+      - name: Build Windows executable
+        run: python packaging/build_windows.py
+      - name: Test frozen app
+        env:
+          QT_QPA_PLATFORM: offscreen
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "$PWD/dist/TarkovNavigator/TarkovNavigator.exe" -ArgumentList '--self-test' -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'Frozen test timeout' }
+          if ($p.ExitCode -ne 0) { throw "Frozen test exit $($p.ExitCode)" }
+      - name: Compile installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress; if ($LASTEXITCODE -ne 0) { throw 'Inno install failed' } }
+          if (!(Test-Path $iscc)) { throw 'Inno Setup 6 not found' }
+          $version = python -c "from settings_model import VERSION;print(VERSION)"
+          & $iscc "/DMyVersion=$version" "packaging/setup.iss"
+          if ($LASTEXITCODE -ne 0) { throw 'Installer compile failed' }
+      - name: Install and test the installer
+        env:
+          QT_QPA_PLATFORM: offscreen
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem release-build/TarkovNavigator-Setup-*.exe | Select-Object -First 1
+          $dir = "$env:RUNNER_TEMP\navigator-installed"
+          $p = Start-Process -FilePath $installer.FullName -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=$dir") -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Installer exit $($p.ExitCode)" }
+          $p = Start-Process -FilePath "$dir/TarkovNavigator.exe" -ArgumentList '--self-test' -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'Installed test timeout' }
+          if ($p.ExitCode -ne 0) { throw "Installed test exit $($p.ExitCode)" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: release-build/TarkovNavigator-Setup-*.exe
+          if-no-files-found: error
   release:
-    needs: test
+    needs: [test, windows]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Create ZIP from tracked files
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-installer
+          path: release-assets
+      - name: Create source ZIP and checksums
         shell: bash
         run: |
           set -euo pipefail
@@ -52,11 +99,12 @@ jobs:
           if git ls-files | grep -Eq '(^|/)(personal_progress|quest_status\.json|raid_progress\.json|settings\.json|\.env)(/|$)'; then
             echo "Unexpected personal data in release"; exit 1
           fi
-          ZIP="$RUNNER_TEMP/TarkovNavigator-v$VERSION.zip"
+          ZIP="release-assets/TarkovNavigator-v$VERSION.zip"
           git archive --format=zip --prefix="TarkovNavigator-$VERSION/" -o "$ZIP" HEAD
           python3 -m zipfile -t "$ZIP"
+          test -s "release-assets/TarkovNavigator-Setup-v$VERSION.exe"
+          (cd release-assets && sha256sum *.exe *.zip > SHA256SUMS.txt)
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
       - name: Publish new beta (never overwrite previous releases)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -66,5 +114,5 @@ jobs:
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release already exists; no changes made."
           else
-            gh release create "$TAG" "$ZIP" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Tarkov Navigator $TAG beta" --prerelease --notes-file RELEASE_NOTES.md
+            gh release create "$TAG" release-assets/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Tarkov Navigator $TAG beta" --prerelease --notes-file RELEASE_NOTES.md
           fi

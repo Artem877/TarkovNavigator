@@ -1,0 +1,20 @@
+"""Exercise the packaged application without touching the actual profile."""
+import tempfile,sys
+from pathlib import Path
+
+def run():
+    from app import QApplication,Window,QuestStore,Preferences
+    from theme import app_icon,STYLE,palette
+    from update_ui import UpdateDialog
+    from update_check import latest_release
+    import map_ui
+    app=QApplication([]);app.setStyle('Fusion');app.setPalette(palette());app.setStyleSheet(STYLE)
+    with tempfile.TemporaryDirectory() as d:
+        p=Path(d);map_ui.PROFILE=p/'raid.json'
+        w=Window(QuestStore(p/'quest_status.json'),Preferences(p/'settings.json'));w.show();app.processEvents()
+        assert len(w.quest_store.by_id)==506 and not app_icon().isNull()
+        w.open_maps();app.processEvents();assert w.raid_window is not None
+        w.open_tree();app.processEvents();assert w.tree_window is not None
+        assert Path(__file__).with_name('windows_ocr.ps1').is_file()
+        r=latest_release([{'tag_name':'v9.0.0'}],'Artem877/TarkovNavigator');dialog=UpdateDialog(w,r);dialog.show();app.processEvents();dialog.close();w.close()
+    return 0

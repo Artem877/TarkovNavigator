@@ -37,6 +37,7 @@ class Window(QMainWindow):
             try:self.restoreGeometry(QByteArray.fromBase64(self.prefs['geometry'].encode('ascii')))
             except (ValueError,TypeError):pass
         self.apply_preferences()
+        self.updates=None
 
     def choose_snapshot(self):
         path,_=QFileDialog.getOpenFileName(self,tr('Сохранённый проект Stash Lab'),'',tr('Проект JSON (*.json)'))
@@ -85,6 +86,7 @@ class Window(QMainWindow):
     def open_settings(self):
         self.restore_from_tray()
         SettingsDialog(self).exec()
+        if self.updates:self.updates.start();self.updates.try_show()
     def open_about(self):
         AboutDialog(self).exec()
     def open_data_folder(self):
@@ -191,7 +193,13 @@ def main():
     else:
         window.show()
         if prefs['start_view']=='maps':window.open_maps()
+    from update_ui import UpdateService
+    window.updates=UpdateService(window);window.updates.start()
     app.aboutToQuit.connect(window.save_window)
     try:sys.exit(app.exec())
     finally:lock.unlock()
-if __name__=='__main__':main()
+if __name__=='__main__':
+    if '--self-test' in sys.argv:
+        from frozen_smoke import run
+        sys.exit(run())
+    main()

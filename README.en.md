@@ -1,6 +1,6 @@
 # Tarkov Navigator
 
-A standalone desktop companion for Escape from Tarkov on Windows 11. Version 0.3.0 beta; Russian and English UI.
+A standalone desktop companion for Escape from Tarkov on Windows 11. Version 0.3.1 beta; Russian and English UI.
 
 ## Features
 - Searchable snapshot of 506 quests (235 with known map coordinates).
@@ -10,10 +10,16 @@ A standalone desktop companion for Escape from Tarkov on Windows 11. Version 0.3
 - Local progress, backup, optional tray/startup, opacity, scale and keyboard shortcuts.
 
 ## Install
-Download the ZIP from [Releases](https://github.com/Artem877/TarkovNavigator/releases), or Code → Download ZIP on the repository. Install Python 3.12 x64 from python.org, extract the ZIP, run START.bat. Internet is required for installing dependencies on first launch. Afterwards use Start.vbs or START.bat. CreateShortcut.vbs creates a desktop shortcut. This is a source distribution, not a signed EXE installer.
+Download the Windows x64 installer from [Releases](https://github.com/Artem877/TarkovNavigator/releases). For developers, the source ZIP can also be started using Python 3.12 x64 and START.bat.
 
-The program is an unofficial fan-made tool. It does not read the game's memory, control the game, track position in real time, or poll in the background. The quest dataset is a regular/PvP snapshot dated 2026-12-23, not live data. Some data and guides are still in Russian. Routes are approximations, not safe navigation instructions.
+The program is an unofficial fan-made tool. It does not read the game's memory, control the game, track position in real time, or poll the game in the background. The quest dataset is a regular/PvP snapshot dated 2026-12-23, not live data. Some data and guides are still in Russian. Routes are approximations, not safe navigation instructions.
 
 Maps are supplied under CC BY-NC-SA 4.0 and upstream authors' anti-cheat restrictions. See [LICENSES.md](LICENSES.md) and [MAPS.md](MAPS.md). Data sources include Tarkov.dev. Game names and trademarks belong to their owners. No affiliation with Battlestate Games.
 
 [Russian README](README.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/Artem877/TarkovNavigator/issues)
+
+## Windows x64 installer
+Download `TarkovNavigator-Setup-v0.3.1.exe` from [Releases](https://github.com/Artem877/TarkovNavigator/releases), run the installer and launch from Start. No separate Python installation or admin rights required. The installer is unsigned; verify its SHA-256 in the release. Source ZIP remains available. Update notices check GitHub at startup and every six hours when enabled; the user decides whether to download and install. Close the app (including its tray icon) before installing updates. Progress lives separately in AppData.
+
+![Quest catalog](docs/screenshots/quests.png)
+![Map planner](docs/screenshots/maps.png)

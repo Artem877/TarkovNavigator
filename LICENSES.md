@@ -14,6 +14,6 @@ Map coordinate binding and landmark metadata are from [the-hideout/tarkov-dev](h
 Quest names, coordinates and structured facts are from [Tarkov.dev API](https://tarkov.dev/api/) / https://json.tarkov.dev/endpoints (regular/PvP snapshot, 2026-12-23). Tarkov.dev describes its API as freely available for development. The API aggregates information from several sources; the API implementation license is not automatically a license for every underlying third-party asset. Retain source credits. Written quest summaries cite their source links. No game images or recordings are bundled.
 
 ## Dependencies
-PySide6 / Qt: LGPLv3/GPLv3/commercial licensing as specified by Qt. Installed from PyPI, not redistributed in this source archive. See https://doc.qt.io/qtforpython-6/ and https://www.qt.io/licensing/open-source-lgpl-obligations. Python is obtained separately from python.org. Windows OCR uses the operating system's OCR capability.
+PySide6 / Qt: LGPLv3/GPLv3/commercial licensing as specified by Qt. Installed from PyPI in source mode. The Windows installer distributes shared libraries and notices separately; see packaging/BINARY_LICENSES.md and the installed licenses directory. See https://doc.qt.io/qtforpython-6/ and https://www.qt.io/licensing/open-source-lgpl-obligations. Python is obtained separately from python.org. Windows OCR uses the operating system's OCR capability.
 
 Escape from Tarkov and related game names belong to their respective owners. Tarkov Navigator is an independent, unofficial project.

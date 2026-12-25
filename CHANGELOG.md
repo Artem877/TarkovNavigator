@@ -1,3 +1,10 @@
+# v0.3.1 beta
+
+- Windows x64 standalone per-user installer and no-console executable.
+- Optional automatic release notifications, beta filter and skip version.
+- Updated source documentation and UI screenshots.
+- Frozen app and installer smoke tests in CI.
+
 # Changelog
 
 ## 0.3.0 — first public beta

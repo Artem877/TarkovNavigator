@@ -2,10 +2,10 @@
 import json,sys,subprocess,zipfile
 from pathlib import Path
 DEFAULTS={'language':'ru','tray':False,'close_to_tray':False,'minimize_to_tray':False,'start_hidden':False,'remember_window':True,'start_view':'quests','geometry':''}
-VERSION='0.3.0'
+VERSION='0.3.1'
 OFFICIAL_REPO='Artem877/TarkovNavigator'
 SHORTCUT_DEFAULTS={'maps':'Ctrl+M','tree':'Ctrl+T','import':'Ctrl+I','search':'Ctrl+F','card':'Ctrl+K'}
-DEFAULTS.update({'opacity':100,'scale':100,'pin_cards':False,'release_repo':OFFICIAL_REPO,**{'key_'+k:v for k,v in SHORTCUT_DEFAULTS.items()}})
+DEFAULTS.update({'opacity':100,'scale':100,'pin_cards':False,'release_repo':OFFICIAL_REPO,'auto_update':True,'include_beta':True,'skipped_update':'',**{'key_'+k:v for k,v in SHORTCUT_DEFAULTS.items()}})
 RUN_KEY=r'Software\Microsoft\Windows\CurrentVersion\Run'
 RUN_NAME='TarkovNavigator'
 
@@ -40,6 +40,7 @@ class Preferences:
 
 def startup_command(base=None,exe=None):
     base=Path(base or Path(__file__).resolve().parent);exe=Path(exe or sys.executable)
+    if getattr(sys,'frozen',False):return subprocess.list2cmdline([str(exe),'--autostart'])
     if exe.name.lower()=='python.exe' and exe.with_name('pythonw.exe').is_file():exe=exe.with_name('pythonw.exe')
     return subprocess.list2cmdline([str(exe),str(base/'launcher.pyw'),'--autostart'])
 

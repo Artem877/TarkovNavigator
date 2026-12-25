@@ -16,3 +16,5 @@ TarkovNavigator-progress-*.zip
 dist/
 build/
 .pytest_cache/
+release-build/
+*.spec

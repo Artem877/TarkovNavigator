@@ -16,5 +16,11 @@ def run():
         w.open_maps();app.processEvents();assert w.raid_window is not None
         w.open_tree();app.processEvents();assert w.tree_window is not None
         assert Path(__file__).with_name('windows_ocr.ps1').is_file()
+        from PySide6.QtGui import QImageReader
+        formats={bytes(x).decode() for x in QImageReader.supportedImageFormats()}
+        assert {'png','jpeg','webp'}.issubset(formats),formats
+        if getattr(sys,'frozen',False):
+            assert (Path(sys.executable).parent/'LEGAL.md').is_file()
+            assert (Path(sys.executable).parent/'licenses'/'runtime-manifest.json').is_file()
         r=latest_release([{'tag_name':'v9.0.0'}],'Artem877/TarkovNavigator');dialog=UpdateDialog(w,r);dialog.show();app.processEvents();dialog.close();w.close()
     return 0

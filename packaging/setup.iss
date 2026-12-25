@@ -1,5 +1,5 @@
 #ifndef MyVersion
-  #define MyVersion "0.3.1"
+  #define MyVersion "0.3.2"
 #endif
 [Setup]
 AppId={{B56EA3B7-91C9-4492-8366-494AA16C3721}
@@ -27,6 +27,9 @@ Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+[InstallDelete]
+; Replace old package-owned Qt runtime to avoid leaving unused modules from earlier releases.
+Type: filesandordirs; Name: "{app}\_internal\PySide6"
 [Files]
 Source: "..\dist\TarkovNavigator\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 [Icons]

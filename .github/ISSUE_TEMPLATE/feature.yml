@@ -1,0 +1,14 @@
+name: Feature idea / Предложение
+description: Suggest an improvement / Предложить улучшение
+title: '[Idea] '
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help? / Что стоит улучшить?
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: Use case / Сценарий использования

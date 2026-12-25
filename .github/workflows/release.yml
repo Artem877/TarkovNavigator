@@ -77,7 +77,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: windows-installer
-          path: release-build/TarkovNavigator-Setup-*.exe
+          path: |
+            release-build/TarkovNavigator-Setup-*.exe
+            release-build/THIRD_PARTY_MANIFEST.json
+            release-build/THIRD_PARTY_SOURCES.md
+            release-build/*.tar.xz
           if-no-files-found: error
   release:
     needs: [test, windows]
@@ -103,7 +107,7 @@ jobs:
           git archive --format=zip --prefix="TarkovNavigator-$VERSION/" -o "$ZIP" HEAD
           python3 -m zipfile -t "$ZIP"
           test -s "release-assets/TarkovNavigator-Setup-v$VERSION.exe"
-          (cd release-assets && sha256sum *.exe *.zip > SHA256SUMS.txt)
+          (cd release-assets && sha256sum *.exe *.zip *.tar.xz THIRD_PARTY_*.json THIRD_PARTY_*.md > SHA256SUMS.txt)
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
       - name: Publish new beta (never overwrite previous releases)
         env:

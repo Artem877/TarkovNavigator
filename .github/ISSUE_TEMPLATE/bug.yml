@@ -1,0 +1,25 @@
+name: Bug report / Ошибка
+description: Report a reproducible problem / Сообщить об ошибке
+title: '[Bug] '
+body:
+  - type: input
+    id: version
+    attributes:
+      label: App version / Версия приложения
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened and how to reproduce / Что произошло и как повторить
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result / Ожидаемый результат
+  - type: textarea
+    id: details
+    attributes:
+      label: Optional details / Подробности
+      description: Windows version, location, quest, sanitized screenshot. Never attach personal progress or private paths. / Только обезличенные данные.

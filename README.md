@@ -1,16 +1,25 @@
 <div align="center">
 
-<img src="assets/navigator.png" width="108" alt="Tarkov Navigator">
+<img src="assets/navigator.png" width="124" alt="Tarkov Navigator logo">
 
-# Tarkov Navigator
+# TARKOV NAVIGATOR
 
-**Локальный помощник по картам и заданиям Escape from Tarkov**
+**Карты. Задания. Подготовка к рейду.**
 
-Windows 11 · Python / PySide6 · русский / English · 0.3.1 beta
+Свободный от браузерных вкладок локальный помощник для Escape from Tarkov.
 
-[Скачать последнюю версию](https://github.com/Artem877/TarkovNavigator/releases) · [Сообщить об ошибке](https://github.com/Artem877/TarkovNavigator/issues/new) · [English](README.en.md)
+<a href="https://github.com/Artem877/TarkovNavigator/releases"><img alt="Скачать для Windows" src="https://img.shields.io/badge/Скачать-Windows%20x64-E5B775?style=for-the-badge&logo=windows&logoColor=white&labelColor=1b2425"></a>
+<a href="README.en.md"><img alt="English" src="https://img.shields.io/badge/English-README-385b5a?style=for-the-badge"></a>
+
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white) ![PySide6](https://img.shields.io/badge/PySide6-Qt-41CD52?logo=qt&logoColor=white) ![MIT code](https://img.shields.io/badge/Code-MIT-green) ![Community maps](https://img.shields.io/badge/Maps-CC%20BY--NC--SA%204.0-E5B775) ![Beta](https://img.shields.io/badge/Status-Beta-875a33)
+
+[Установка](#установка-на-windows-11-x64) · [Интерфейс](#интерфейс) · [Сообщить об ошибке](https://github.com/Artem877/TarkovNavigator/issues/new?template=bug.yml) · [Правообладателям](RIGHTS.md)
 
 </div>
+
+<img src="docs/screenshots/maps.png" width="100%" alt="Карта и планирование рейда в Navigator">
+
+> Неофициальный, бесплатный некоммерческий проект. Не связан с Battlestate Games. Не взаимодействует с процессом игры.
 
 ## Что умеет
 
@@ -23,7 +32,7 @@ Windows 11 · Python / PySide6 · русский / English · 0.3.1 beta
 
 ## Установка на Windows 11 (x64)
 
-1. Откройте [Releases](https://github.com/Artem877/TarkovNavigator/releases) и скачайте `TarkovNavigator-Setup-v0.3.1.exe`.
+1. Откройте [Releases](https://github.com/Artem877/TarkovNavigator/releases) и скачайте `TarkovNavigator-Setup-v0.3.2.exe`.
 2. Запустите установщик, выберите при необходимости ярлык на рабочем столе. Python отдельно устанавливать не нужно.
 3. Запускайте Navigator из меню «Пуск». Установка выполняется для текущего пользователя, права администратора не нужны.
 
@@ -67,3 +76,11 @@ python -m venv .venv
 [Руководство по картам](MAPS.md) · [Задания](QUESTS.md) · [Карточки](GUIDES.md) · [История версий](CHANGELOG.md)
 
 Если нашли ошибку, приложите версию программы, название локации или задания, описание и скриншот без персональных данных. Не публикуйте файл личного прогресса, токены или журналы с приватными путями.
+
+## Лицензии и связь
+
+- [MIT — только собственный программный код](LICENSE)
+- [Карты, данные и сторонние компоненты](LICENSES.md) · [аудит](docs/LICENSE_AUDIT.md)
+- [Юридическое уведомление / Legal notice](LEGAL.md)
+- [Правообладателям / Rights holder contact](RIGHTS.md)
+- [Как предложить изменение](CONTRIBUTING.md)

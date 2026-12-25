@@ -120,7 +120,7 @@ class SettingsDialog(QDialog):
 
 class AboutDialog(QDialog):
     def __init__(self,parent):
-        super().__init__(parent);self.setWindowTitle(l('О приложении','About'));self.setWindowIcon(app_icon());self.resize(570,450)
+        super().__init__(parent);self.setWindowTitle(l('О приложении','About'));self.setWindowIcon(app_icon());self.resize(650,520)
         root=QVBoxLayout(self);root.setContentsMargins(18,18,18,18);root.setSpacing(9)
         root.addWidget(brand_header('Tarkov Navigator',f'VERSION {VERSION} · BETA'))
         root.addWidget(muted(l('Неофициальный локальный помощник игрока Escape from Tarkov.','Unofficial local companion for Escape from Tarkov.')))
@@ -129,6 +129,8 @@ class AboutDialog(QDialog):
             '<h3>Возможности</h3><p>Карты, квесты, дерево зависимостей, подготовка и план маршрута. Ручной прогресс.</p><h3>Конфиденциальность</h3><p>Нет доступа к процессу игры и телеметрии. Проверка обновлений обращается только к GitHub, если включена. Маршрут приблизительный.</p><h3>Источники и лицензии</h3>',
             '<h3>Features</h3><p>Maps, quests, dependency tree, preparation and route planning. Manual progress.</p><h3>Privacy</h3><p>No game process access or telemetry. Update checks contact GitHub only when enabled. Routes are approximate.</p><h3>Sources and licenses</h3>')+
             '<p><a href="https://tarkov.dev/">Tarkov.dev</a> · <a href="https://github.com/the-hideout/tarkov-dev-svg-maps">Shebuka / Tarkov.dev SVG Maps</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><br><a href="https://doc.qt.io/qtforpython-6/">PySide6 / Qt</a> (LGPL/GPL)</p>'+
-            l('<p>Не связан с Battlestate Games. База PvP — снимок, не актуализация в реальном времени. Сведения о лицензиях приложены в MAPS.md.</p>','<p>Not affiliated with Battlestate Games. PvP database snapshot, not live updates. License details in MAPS.md.</p>')+
-            f'<p>Python {sys.version.split()[0]} · Qt {qVersion()}</p>')
+            l('<p>Не связан с Battlestate Games. База PvP — снимок, не актуализация в реальном времени. Собственный код — MIT; карты и данные имеют отдельные лицензии.</p>','<p>Not affiliated with Battlestate Games. PvP database snapshot, not live updates. Original code is MIT; maps and data have separate licenses.</p>')+
+            l('<h3>Юридическая информация</h3>','<h3>Legal information</h3>')+
+            '<p><a href="https://github.com/Artem877/TarkovNavigator/blob/main/LEGAL.md">Legal / Юридическое уведомление</a> · <a href="https://github.com/Artem877/TarkovNavigator/blob/main/RIGHTS.md">Rights holders / Правообладателям</a> · <a href="https://github.com/Artem877/TarkovNavigator/blob/main/LICENSES.md">Licenses / Лицензии</a></p>'+
+            f'<p>Python {sys.version.split()[0]} · Qt {qVersion()} (LGPLv3)</p>')
         bottom=QHBoxLayout();bottom.addStretch();b=QPushButton(l('Закрыть','Close'));b.clicked.connect(self.accept);bottom.addWidget(b);root.addLayout(bottom)

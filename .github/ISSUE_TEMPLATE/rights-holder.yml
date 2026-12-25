@@ -1,0 +1,32 @@
+name: Rights and licensing / Права и лицензии
+description: Report attribution, licensing or rights concerns / Сообщить о правах и лицензии
+title: '[Rights] '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Do not include private contact details, legal documents, personal data or confidential evidence. See [RIGHTS.md](https://github.com/Artem877/TarkovNavigator/blob/main/RIGHTS.md) for official claim options.
+        Обращение публичное. Не указывайте личные данные или конфиденциальные документы. Порядок обращений: [RIGHTS.md](https://github.com/Artem877/TarkovNavigator/blob/main/RIGHTS.md).
+  - type: input
+    id: url
+    attributes:
+      label: Affected URL / Ссылка на материал
+    validations:
+      required: true
+  - type: textarea
+    id: concern
+    attributes:
+      label: Rights or licensing concern / Суть обращения
+      description: Publicly shareable description only / Только публичная информация
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Public original or license URL / Ссылка на оригинал или лицензию
+  - type: textarea
+    id: request
+    attributes:
+      label: Requested correction / Желаемое исправление
+    validations:
+      required: true

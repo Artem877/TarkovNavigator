@@ -1,3 +1,10 @@
+# v0.3.2 beta
+
+- MIT for original code only, bilingual legal notice and rights-holder contact.
+- License review and source archive / native binary inventory workflow.
+- Trim unnecessary Qt plugins (including Qt Virtual Keyboard) from the Windows installer and replace previous runtime on upgrade.
+- Updated README, issue templates, and about screen.
+
 # v0.3.1 beta
 
 - Windows x64 standalone per-user installer and no-console executable.

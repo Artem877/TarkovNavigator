@@ -1,12 +1,12 @@
-# Tarkov Navigator v0.3.4 — интерактивное обучение / Guided tutorial
+# Tarkov Navigator v0.3.5 — надёжная проверка обновлений / Update notification fix
 
 ## Что нового
-- Восемь шагов обучения: импорт активных квестов, ручные статусы, карточки, карта и выбор целей, маршрут, подготовка к рейду и дерево заданий.
-- Можно проходить по шагам, возвращаться назад, увеличивать скриншоты или пропустить обучение.
-- Обучение показывается один раз при первом видимом запуске после обновления или новой установки. Повторно: **Настройки → Обучение** либо «Посмотреть обучение» в общих настройках.
-- Русский / English; вся справка работает локально. Прогресс заданий не меняется.
+- Проверка обновлений начинается через 0,75 секунды после запуска интерфейса и не блокирует его.
+- При временной ошибке сети выполняются повторные попытки через 30 и 120 секунд.
+- Если открыта карта или дерево заданий, уведомление тоже показывается. Если приложение в фоне или открыто модальное окно, уведомление ждёт возвращения в Navigator.
+- Настройки автоматической проверки, бета-версий и пропуска релиза сохранены. Ручная проверка по-прежнему доступна.
 
-Если уже установлена v0.3.3, воспользуйтесь встроенным обновлением. При необходимости скачайте установщик из этого релиза. Файлы установщика и обновления не имеют независимой цифровой подписи: проверяйте SHA-256 и источник. Неофициальный некоммерческий проект.
+При переходе на v0.3.5 из предыдущей версии при необходимости нажмите «Проверить обновления» вручную. Прогресс хранится отдельно. Файлы установщика и обновления не имеют независимой цифровой подписи: проверяйте SHA-256 и источник. Неофициальный некоммерческий проект.
 
 ## English
-Optional eight-step first-run guide with real example screenshots, Back/Next, Skip, image enlargement and replay from Settings → Tutorial. Covers quest import, manual progress, cards, maps, route planning, raid preparation and quest dependencies. Existing quest progress is untouched. Update from v0.3.3 in-app or download this release's Windows installer.
+Early asynchronous startup update check, bounded retries after temporary errors, and deferred notification when returning to any Navigator window. Automatic opt-out and skipped releases are respected; manual checks remain available. No game interaction or persistent updater process. Existing progress is preserved.

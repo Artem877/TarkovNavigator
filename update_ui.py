@@ -90,20 +90,30 @@ class UpdateDialog(QDialog):
 
 class UpdateService(QObject):
     completed=Signal(str)
+    RETRY_DELAYS=(30_000,120_000)
     def __init__(self,window):
-        super().__init__(window);self.window=window;self.prefs=window.prefs;self.reply=None;self.manager=None;self.pending=None;self.dialog=None;self.shown=set();self.manual=False
-        self.timer=QTimer(self);self.timer.setInterval(6*60*60*1000);self.timer.timeout.connect(self.check)
-        self.initial=QTimer(self);self.initial.setSingleShot(True);self.initial.setInterval(5000);self.initial.timeout.connect(self.check)
-        window.installEventFilter(self)
+        super().__init__(window);self.window=window;self.prefs=window.prefs;self.reply=None;self.manager=None;self.pending=None;self.pending_manual=False;self.dialog=None;self.shown=set();self.manual=False;self.failures=0
+        self.timer=QTimer(self);self.timer.setInterval(6*60*60*1000);self.timer.timeout.connect(self.periodic_check)
+        self.initial=QTimer(self);self.initial.setSingleShot(True);self.initial.setInterval(750);self.initial.timeout.connect(self.check)
+        self.retry=QTimer(self);self.retry.setSingleShot(True);self.retry.timeout.connect(self.check)
+        self.presentation=QTimer(self);self.presentation.setSingleShot(True);self.presentation.setInterval(0);self.presentation.timeout.connect(self.try_show)
+        app=QApplication.instance()
+        app.installEventFilter(self)
+        app.applicationStateChanged.connect(self.schedule_show)
     def start(self):
         if self.prefs['auto_update']:
-            if not self.timer.isActive():self.initial.start();self.timer.start()
+            if not self.timer.isActive():self.failures=0;self.initial.start();self.timer.start()
         else:
-            self.initial.stop();self.timer.stop();self.pending=None
+            self.initial.stop();self.timer.stop();self.retry.stop();self.failures=0
+            if not self.pending_manual:self.pending=None
             if self.reply is not None and not self.manual:self.reply.abort()
+        self.schedule_show()
+    def periodic_check(self):
+        self.failures=0;self.check()
     def check(self,manual=False):
         if self.reply is not None:return
         if not manual and not self.prefs['auto_update']:return
+        self.retry.stop()
         self.manual=manual
         if self.manager is None:self.manager=QNetworkAccessManager(self)
         req=QNetworkRequest(QUrl('https://api.github.com/repos/'+OFFICIAL_REPO+'/releases?per_page=30'))
@@ -114,25 +124,46 @@ class UpdateService(QObject):
         try:
             if reply.error()!=QNetworkReply.NoError:raise ValueError(reply.errorString())
             release=latest_release(json.loads(bytes(reply.readAll())),OFFICIAL_REPO,self.prefs['include_beta'])
+            self.failures=0;self.retry.stop()
             if version_key(release.tag)<=version_key(VERSION):
+                if not self.pending_manual:self.pending=None
                 if self.manual:self.completed.emit(l('Установлена актуальная версия.','You are up to date.'))
                 return
-            if self.manual or (release.tag!=self.prefs['skipped_update'] and release.tag not in self.shown and self.prefs['auto_update']):
-                self.pending=release;self.try_show()
+            self.offer(release,self.manual)
             if self.manual:self.completed.emit(l(f'Доступна версия {release.tag}.',f'Version {release.tag} is available.'))
         except (ValueError,TypeError,KeyError) as e:
             if self.manual:self.completed.emit(l('Не удалось проверить обновления: ','Could not check updates: ')+str(e))
+            elif self.prefs['auto_update'] and self.failures<len(self.RETRY_DELAYS):
+                self.retry.start(self.RETRY_DELAYS[self.failures]);self.failures+=1
         finally:reply.deleteLater()
+    def offer(self,release,manual=False):
+        if not manual and (not self.prefs['auto_update'] or release.tag==self.prefs['skipped_update'] or release.tag in self.shown):return
+        if self.pending_manual and not manual:return
+        self.pending=release;self.pending_manual=manual
+        self.schedule_show()
+    def schedule_show(self,*_):
+        if self.pending and not self.presentation.isActive():self.presentation.start()
     def eventFilter(self,obj,event):
-        if event.type() in (QEvent.WindowActivate,QEvent.Show):QTimer.singleShot(0,self.try_show)
+        if self.pending and event.type() in (QEvent.WindowActivate,QEvent.Show,QEvent.Hide,QEvent.Close,QEvent.WindowStateChange):
+            self.schedule_show()
         return False
     def try_show(self):
-        # Never steal focus from the game, a hidden tray or a modal settings window.
-        if not self.pending or self.dialog or not self.window.isVisible() or self.window.isMinimized() or not self.window.isActiveWindow() or QApplication.activeModalWidget():return
-        release=self.pending;self.pending=None;self.shown.add(release.tag)
+        # Wait until a Navigator window is in the foreground. Never interrupt the game or modal dialogs.
+        if not self.pending or self.dialog:return
+        if not self.pending_manual and (not self.prefs['auto_update'] or self.pending.tag==self.prefs['skipped_update'] or self.pending.tag in self.shown or (self.pending.beta and not self.prefs['include_beta'])):
+            self.pending=None;return
+        if not self.window.isVisible() or self.window.isMinimized() or getattr(self.window,'_tray_hidden',False) or getattr(self.window,'tutorial_dialog',None):return
+        if QApplication.applicationState()!=Qt.ApplicationActive or QApplication.activeModalWidget():return
+        active=QApplication.activeWindow()
+        if active is None or not active.isVisible() or active.isMinimized():return
+        # The map, tree and quest cards are separate top-level windows owned by the main window.
+        owner=active
+        while owner is not None and owner is not self.window:owner=owner.parentWidget()
+        if owner is None:return
+        release=self.pending;self.pending=None;self.pending_manual=False;self.shown.add(release.tag)
         self.dialog=UpdateDialog(self.window,release);self.dialog.setAttribute(Qt.WA_DeleteOnClose);self.dialog.finished.connect(self.dialog_closed);self.dialog.open()
     def dialog_closed(self,*_):
         if self.dialog and self.dialog.skip:
             try:self.prefs.save({'skipped_update':self.dialog.release.tag})
             except OSError:pass
-        self.dialog=None
+        self.dialog=None;self.schedule_show()

@@ -90,7 +90,7 @@ class SettingsDialog(QDialog):
             if newer:
                 self.release_url=release.url
                 if self.window.updates:
-                    self.window.updates.pending=release;self.window.updates.shown.discard(release.tag)
+                    self.window.updates.offer(release,manual=True)
             self.update_result.setText(l(f'Доступна версия {tag}.',f'Version {tag} is available.') if newer else l(f'Новых версий нет ({tag}).',f'No newer version ({tag}).'))
         except (ValueError,KeyError,TypeError) as e:self.update_result.setText(l('Не удалось проверить: ','Could not check: ')+str(e))
         finally:reply.deleteLater();self.reply=None;self.check_button.setEnabled(True)

@@ -1,3 +1,9 @@
+# v0.3.5 beta
+
+- Early asynchronous update check on startup and two delayed retries on transient failures.
+- Pending notifications appear when returning to any Navigator window, including maps and quest tree; no notifications over the game or modal dialogs.
+- Manual checks can still show skipped versions; automatic opt-out is respected.
+
 # v0.3.4 beta
 
 - Optional eight-step first-run tutorial in Russian and English, with real example screenshots.

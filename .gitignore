@@ -18,3 +18,8 @@ build/
 .pytest_cache/
 release-build/
 *.spec
+
+quest_status_pve.json
+quest_status_pvp-season.json
+raid_progress_pve.json
+raid_progress_pvp-season.json

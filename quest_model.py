@@ -2,6 +2,7 @@
 import json,re,unicodedata
 from pathlib import Path
 from PySide6.QtCore import QObject,Signal,QStandardPaths
+from catalog_data import catalogue,valid_mode,progress_name
 
 BASE=Path(__file__).resolve().parent
 STATUSES={'new':'Не начато','active':'Активно','done':'Выполнено'}
@@ -13,10 +14,11 @@ def matches(query,*texts):
 
 class QuestStore(QObject):
     changed=Signal(str)
-    def __init__(self,path=None):
+    def __init__(self,path=None,mode="regular"):
         super().__init__()
-        self.path=Path(path) if path is not None else Path(QStandardPaths.writableLocation(QStandardPaths.AppDataLocation))/'quest_status.json'
-        self.data=json.loads((BASE/'quest_index.json').read_text(encoding='utf-8'))
+        self.mode=valid_mode(mode)
+        self.path=Path(path) if path is not None else Path(QStandardPaths.writableLocation(QStandardPaths.AppDataLocation))/progress_name('quest_status',self.mode)
+        self.data=catalogue(self.mode)['catalog']
         self.by_id={q['id']:q for q in self.data['quests']}
         self.statuses={}
         self.load_warning=''

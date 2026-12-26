@@ -4,11 +4,12 @@ from pathlib import Path
 from quest_model import norm
 from prep_display import card_rows,compact_items,item_condition,KEY,CONSUMABLE
 from guide_display import clean_step
+from catalog_data import catalogue
 BASE=Path(__file__).resolve().parent
 class GuideStore:
-    def __init__(self):
-        self.guides=json.loads((BASE/'guide_index.json').read_text(encoding='utf-8'))['guides']
-        self.verified=json.loads((BASE/'verified_guides.json').read_text(encoding='utf-8'))
+    def __init__(self,mode="regular"):
+        self.guides=catalogue(mode)["guides"]
+        self.verified=json.loads((BASE/"verified_guides.json").read_text(encoding="utf-8")) if mode=="regular" else {}
     def get(self,key):return self.guides.get(key,{'prep':[],'handover':[],'gather':[],'steps':[]})
 def item_locations(project,names):
     """Match literal normalized names, never infer count from stack size or FIR."""
@@ -69,7 +70,25 @@ def render_guide(guide,verified,project=None,map_names=(),orientations=None,expa
         out.append(title('Дополнительные условия'))
     if guide['steps']:
         # Quest objectives are not guaranteed chronological: use bullet conditions, not fake ordered instructions.
-        out.append('<ul>'+''.join(f"<li>{e(clean_step(s['text'],s.get('kind','')))}{' (необязательно)' if s['optional'] else ''}</li>" for s in guide['steps'])+'</ul>')
+        out.append('<ul>')
+        variants=False
+        for step in guide['steps']:
+            text=clean_step(step['text'],step.get('kind',''))
+            optional=' ('+tr('необязательно')+')' if step['optional'] else ''
+            if step.get('kind')=='shoot':
+                parts=text.split('; ');details=[]
+                for part in parts[1:]:
+                    label,sep,value=part.partition(': ')
+                    if sep and label in ('оружие','не использовать') and not expanded:
+                        names=value.split(', ')
+                        if len(names)>6:
+                            value=', '.join(names[:6])+f' (+{len(names)-6} '+tr('вариантов')+')';variants=True
+                    details.append((f'<b>{e(label.capitalize())}:</b> {e(value)}' if sep else e(part)))
+                out.append('<li><b>'+e(parts[0])+optional+'</b><br>'+'<br>'.join(details)+'</li>')
+            else:out.append('<li>'+e(text)+optional+'</li>')
+        out.append('</ul>')
+        if variants or (expanded and any(s.get('kind')=='shoot' for s in guide['steps'])):
+            out.append('<p><a style="color:#dfbd88" href="navigator:prep-variants">'+tr('Свернуть варианты' if expanded else 'Показать все варианты')+'</a></p>')
     else:out.append(paragraph('Условия не указаны. Открой описание задания на вики.'))
     out.append('<p><a style="color:#dfbd88" href="https://tarkov.dev/api/">'+tr('Условия задания: Tarkov.dev')+'</a></p>')
     return '<html><body style="color:#e3e8e3;font-size:13px">'+''.join(out)+'</body></html>'

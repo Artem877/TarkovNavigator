@@ -46,7 +46,7 @@ class QuestCardDialog(QDialog):
         self.map_page=QWidget();self.map_layout=QVBoxLayout(self.map_page);self.map_layout.setContentsMargins(8,8,8,8)
         self.map_combo=QComboBox()
         for mid,n in q['geo'].items():self.map_combo.addItem(tr(f"{map_name(store.data['maps'].get(mid,mid))} · {n} точек"),mid)
-        if not q['geo']:self.map_combo.addItem(tr('Нет координат в базе'),None)
+        if not q['geo']:self.map_combo.addItem(tr('Любая локация' if q.get('any_location') else ('Арена' if q.get('arena') else 'Нет координат в базе')),None)
         self.map_layout.addWidget(self.map_combo)
         self.mini_info=line('','muted');self.map_layout.addWidget(self.mini_info)
         self.map_layout.addStretch()
@@ -74,7 +74,8 @@ class QuestCardDialog(QDialog):
         self.reqs.setVisible(on);self.req_button.setArrowType(Qt.DownArrow if on else Qt.RightArrow)
     def refresh_status(self):
         q=self.store.by_id[self.key];current=self.store.status(self.key)
-        self.info.setText(tr(f"{q['trader']} · Уровень: {q['level'] or '—'} · {STATUSES[current]}"))
+        scope=', '.join(map_name(self.store.data['maps'][m]) for m in q['maps']) if q['maps'] else tr('Арена' if q.get('arena') else 'Любая локация')
+        self.info.setText(tr(f"{q['trader']} · Уровень: {q['level'] or '—'} · {STATUSES[current]}")+' · '+scope)
         for k,b in self.status_buttons.items():
             b.setEnabled(k!=current)
     def change_status(self,status):

@@ -1,3 +1,10 @@
+# v0.3.6 beta
+
+- Three separate offline quest modes: 506 PvP, 502 PvE, 465 seasonal PvP; 529 distinct quest IDs in total.
+- Explicit combat objectives: target type, hit vs elimination, count, weapon variants, gear, distance, body part, time and effects.
+- Any-location filter, distinct Arena and missing-coordinate states; clearer factual objectives and named points.
+- Existing PvP progress retained, additional modes have independent quest and raid files. Rebuild utility for future API snapshots.
+
 # v0.3.5 beta
 
 - Early asynchronous update check on startup and two delayed retries on transient failures.

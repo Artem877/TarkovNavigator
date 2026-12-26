@@ -112,10 +112,10 @@ class QuestTreeDialog(QDialog):
             from quest_card_ui import QuestCardDialog
             if self.guides is None:
                 from guide_model import GuideStore
-                self.guides=GuideStore()
+                self.guides=GuideStore(self.store.mode)
             if self.maps is None:
-                from map_ui import DATA
-                self.maps={m['id']:m for m in DATA['maps']}
+                from catalog_data import maps_for
+                self.maps={m['id']:m for m in maps_for(self.store.mode)['maps']}
             if self.mini_cache is None:self.mini_cache={}
             card=QuestCardDialog(key,self.store,self.guides,self.maps,self.stash_provider,self,self.mini_cache)
             owner=self.parent()

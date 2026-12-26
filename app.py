@@ -13,8 +13,8 @@ from settings_ui import SettingsDialog,AboutDialog
 class Window(QMainWindow):
     def __init__(self,quest_store=None,prefs=None,startup=None):
         super().__init__();self.setWindowTitle('Tarkov Navigator · '+VERSION);self.resize(1450,900);self.setMinimumSize(900,600);self.setWindowIcon(app_icon())
-        self.quest_store=quest_store if quest_store is not None else QuestStore()
-        self.profile=self.quest_store.path.parent;self.prefs=prefs or Preferences(self.profile/'settings.json');self.startup=startup or WindowsStartup();self.tray=None;self.force_exit=False;self._tray_hidden=False;self._hidden_windows=[];self._pending_start_view=False
+        self.profile=quest_store.path.parent if quest_store is not None else Path(QStandardPaths.writableLocation(QStandardPaths.AppDataLocation));self.prefs=prefs or Preferences(self.profile/'settings.json')
+        self.quest_store=quest_store if quest_store is not None else QuestStore(mode=self.prefs["game_mode"]);self.startup=startup or WindowsStartup();self.tray=None;self.force_exit=False;self._tray_hidden=False;self._hidden_windows=[];self._pending_start_view=False
         self.snapshot=None;self.snapshot_path=None;self.raid_window=None;self.tree_window=None;self.shortcuts=[]
         from quest_ui import QuestPage
         self.quest_page=QuestPage(self.quest_store,self,lambda:self.snapshot)

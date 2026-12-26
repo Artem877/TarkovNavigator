@@ -23,7 +23,12 @@ TARGETS={
  'followerKojaniy':'Охрана Штурмана','followerKolontayAssault':'Охрана Коллонтая',
  'followerKolontaySecurity':'Охрана Коллонтая','followerSanitar':'Охрана Санитара','followerBigPipe':'Биг Пайп',
  'followerBirdEye':'Бирд Ай','sectantPriest':'Сектанты (жрец)','sectantWarrior':'Сектанты (воины)',
- 'infectedTagilla':'Заражённый Тагилла',
+ 'infectedTagilla':'Заражённый Тагилла','blackDivision':'Чёрный дивизион',
+ 'bossBullyBlackDiv':'Чёрный дивизион','followerBullyBlackDiv':'Свита Чёрного дивизиона',
+ 'pmcBotBlackDiv':'Чёрный дивизион','bossWedge':'The Wedge','bossWedgeLab':'The Wedge (Лаборатория)','followerWedgeLab':'Свита The Wedge','bossStormtrooper':'особый босс (название уточнить)','tagillaHelperAgro':'помощник Минотавра',
+ 'sectantPredvestnik':'Сектант-предвестник',
+ 
+
 }
 BODY={'Head':'голова','Chest':'грудь','Stomach':'живот','LeftArm':'левая рука','RightArm':'правая рука','LeftLeg':'левая нога','RightLeg':'правая нога'}
 STATUS={'Выжил':'Выжил','Пробежка':'Пробежка','ExpBonusSurvived':'Выжил','ExpBonusRunner':'Пробежка'}
@@ -78,7 +83,7 @@ def clean_step(text,kind=''):
             part='цели: '+names_list(part.split(': ',1)[1].split(','),TARGETS,'особые противники — уточни в описании')
         elif part.startswith('зона попадания: '):
             values=[x.strip().rsplit('/',1)[-1] for x in part.split(': ',1)[1].split(',')]
-            part='зона попадания: '+names_list(values,BODY,'другая зона — уточни в описании')
+            part='зона попадания: '+names_list(values,{**BODY,**{v:v for v in BODY.values()},'другая зона попадания':'другая зона попадания'},'другая зона — уточни в описании')
         elif part.startswith('дистанция '):
             part=part.replace('>= ','не менее ').replace('<= ','не более ')
         elif re.fullmatch(r'часы \d+[–-]\d+',part):

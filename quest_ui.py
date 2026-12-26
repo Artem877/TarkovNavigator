@@ -4,6 +4,7 @@ from PySide6.QtGui import QColor,QDesktopServices
 from PySide6.QtWidgets import *
 from quest_model import STATUSES,norm,matches
 from guide_model import GuideStore,render_guide
+from catalog_data import MODES,maps_for
 from mini_map import QuestMiniMap
 from theme import brand_header
 from prep_display import landmarks
@@ -39,7 +40,7 @@ class QuestFilter(QSortFilterProxyModel):
         return (all(t in model.search_keys[row] for t in self.query.split()) and
             (self.status=='all' or self.store.status(q['id'])==self.status) and
             (self.trader=='all' or q['trader']==self.trader) and
-            (self.map=='all' or (self.map=='none' and not q['geo']) or self.map in q['maps']))
+            (self.map=='all' or (self.map=='none' and not q['geo']) or (self.map=='any' and q.get('any_location')) or self.map in q['maps']))
     def refresh_filter(self):self.invalidateFilter()
 
 def label(text,name=None):
@@ -57,9 +58,9 @@ class QuestPage(QWidget):
     show_tree=Signal(str)
     import_active=Signal()
     def __init__(self,store,parent=None,stash_provider=None):
-        super().__init__(parent);self.store=store;self.current_id=None;self.expanded_variants=False;self.stash_provider=stash_provider;self.guides=GuideStore()
+        super().__init__(parent);self.store=store;self.current_id=None;self.expanded_variants=False;self.stash_provider=stash_provider;self.guides=GuideStore(store.mode)
         outer=QVBoxLayout(self);outer.setContentsMargins(16,12,16,12);outer.setSpacing(12)
-        top=QHBoxLayout();top.addWidget(brand_header(tr('Мои задания'),'TARKOV NAVIGATOR'),1)
+        top=QHBoxLayout();top.addWidget(brand_header(tr('Мои задания'),'TARKOV NAVIGATOR · '+MODES[store.mode]),1)
         top.addWidget(button('Import quests' if english() else 'Импорт заданий',self.import_active.emit));top.addWidget(button(tr('Дерево квестов'),lambda:self.show_tree.emit(self.current_id or '')));top.addWidget(button(tr('Карты и рейды'),lambda:self.show_maps.emit(),True));outer.addLayout(top)
         self.counters=label('','metric');outer.addWidget(self.counters)
         controls=QHBoxLayout();self.search=QLineEdit();self.search.setPlaceholderText(tr('Поиск задания (RU / EN)'));controls.addWidget(self.search,3)
@@ -67,7 +68,7 @@ class QuestPage(QWidget):
         for k,v in [('all',tr('Все статусы')),*STATUSES.items()]:self.status.addItem(tr(v),k)
         self.trader=QComboBox();self.trader.addItem(tr('Все торговцы'),'all')
         for t in sorted({q['trader'] for q in store.by_id.values()}):self.trader.addItem(trader_name(t),t)
-        self.location=QComboBox();self.location.addItem(tr('Все локации'),'all');self.location.addItem(tr('Без точек на карте'),'none')
+        self.location=QComboBox();self.location.addItem(tr('Все локации'),'all');self.location.addItem(tr('Без точек на карте'),'none');self.location.addItem(tr('Любая локация'),'any')
         for k,v in sorted(store.data['maps'].items(),key=lambda x:x[1]):self.location.addItem(map_name(v),k)
         for w in (self.status,self.trader,self.location):controls.addWidget(w,1)
         controls.addWidget(button(tr('Сбросить'),self.reset_filters));outer.addLayout(controls)
@@ -91,7 +92,7 @@ class QuestPage(QWidget):
         self.reqs=label('','muted');right.addWidget(self.reqs)
         right.addWidget(label(tr('Точки задания'),'section'))
         self.map_combo=QComboBox();right.addWidget(self.map_combo)
-        self.mini=QuestMiniMap();right.addWidget(self.mini)
+        self.mini=QuestMiniMap(maps={m["id"]:m for m in maps_for(store.mode)["maps"]});right.addWidget(self.mini)
         self.mini_info=label('','muted');right.addWidget(self.mini_info)
         self.map_btn=button(tr('Показать на полной карте'),self.open_map,True);right.addWidget(self.map_btn)
         self.coverage=label('','muted');right.addWidget(self.coverage)
@@ -143,19 +144,20 @@ class QuestPage(QWidget):
         if not q:
             self.name.setText(tr('Нет выбранного задания'));self.english.clear();self.info.clear();self.reqs.clear();self.coverage.clear();self.map_combo.blockSignals(False);self.update_mini();return
         self.name.setText(quest_name(q));self.english.setText(secondary_name(q))
-        self.info.setText(tr(f"{q['trader']}  •  Уровень: {q['level'] or '—'}  •  {STATUSES[self.store.status(q['id'])]}"))
+        scope=', '.join(map_name(self.store.data['maps'][m]) for m in q['maps']) if q['maps'] else tr('Арена' if q.get('arena') else 'Любая локация')
+        self.info.setText(tr(f"{q['trader']}  •  Уровень: {q['level'] or '—'}  •  {STATUSES[self.store.status(q['id'])]}")+'  •  '+scope)
         g=self.guides.get(q['id']);verified=self.guides.verified.get(q['id'])
         self.coverage.setText(tr('Проверенное прохождение') if verified else tr('Цели задания · без подробного маршрута'))
         self.render_current_guide()
         names=[quest_name(self.store.by_id[k]) for k in q['requirements'] if k in self.store.by_id]
         self.reqs.setText(tr('Предшествующие задания: ')+', '.join(names) if names else tr('Предшествующие задания в базе не указаны.'))
         for k,n in q['geo'].items():self.map_combo.addItem(tr(f"{map_name(self.store.data['maps'].get(k,k))} · {n} точек"),k)
-        if not q['geo']:self.map_combo.addItem(tr('У задания нет координат в базе'),None)
+        if not q['geo']:self.map_combo.addItem(tr('Любая локация' if q.get('any_location') else ('Арена' if q.get('arena') else 'У задания нет координат в базе')),None)
         self.map_combo.blockSignals(False);self.update_mini()
     def update_mini(self,*_):
         q=self.current();mid=self.map_combo.currentData()
         points=self.mini.show_quest(mid,q['id'] if q else None)
-        if not points:self.mini_info.setText(tr('Нет нанесённых точек.'));return
+        if not points:self.mini_info.setText(tr('Любая локация · конкретные точки не требуются.' if q and q.get('any_location') else 'Нет нанесённых точек.'));return
         names=landmarks(points,4)
         self.mini_info.setText(tr(f'{len(points)} точек')+(tr(' · ориентиры: ')+names if names else '')+tr(' · вид сверху'))
     def render_current_guide(self):

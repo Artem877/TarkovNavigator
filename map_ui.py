@@ -7,6 +7,7 @@ from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import *
 from route_model import *
 from quest_model import matches
+from catalog_data import maps_for,progress_name,MODES
 from spawn_groups import groups,landmark_name
 from theme import brand_header,app_icon
 BASE=Path(__file__).resolve().parent
@@ -47,19 +48,20 @@ class MapView(QGraphicsView):
 class RaidWindow(QMainWindow):
     def __init__(self,parent=None,quest_store=None,stash_provider=None):
         super().__init__(parent);self.quest_store=quest_store;self.stash_provider=stash_provider;self.prep_dialog=None;self.prep_guides=None;self.setWindowTitle(tr('Tarkov Navigator · Карты и план рейда'));self.resize(1450,900);self.setMinimumSize(1050,620);self.setWindowIcon(app_icon())
+        self.mode=quest_store.mode if quest_store is not None else 'regular';self.data=maps_for(self.mode);self.profile=PROFILE if self.mode=='regular' else PROFILE.with_name(progress_name('raid_progress',self.mode))
         self.m=None;self.route=[];self.checked=set();self.completed=set();self._mapcache={};self._pointcache={};self._walkcache={};self._pathcache={}
-        try:self.completed=set(json.loads(PROFILE.read_text(encoding='utf-8')).get('completed',[]))
+        try:self.completed=set(json.loads(self.profile.read_text(encoding='utf-8')).get('completed',[]))
         except (OSError,ValueError):pass
         root=QWidget();self.setCentralWidget(root);layout=QVBoxLayout(root);layout.setContentsMargins(15,15,15,15)
         header=QHBoxLayout();header.addWidget(brand_header(tr('Планирование рейда'),'TARKOV NAVIGATOR'),1);header.addWidget(btn(tr('Дерево квестов'),self.open_tree));header.addWidget(btn(tr('Источник карты'),self.open_source));layout.addLayout(header)
         top=QHBoxLayout()
         self.map_combo=QComboBox()
-        for m in DATA['maps']:self.map_combo.addItem(map_name(m['name']),m['id'])
-        self.map_combo.setCurrentIndex(next(i for i,m in enumerate(DATA['maps']) if m['key']=='woods'))
+        for m in self.data['maps']:self.map_combo.addItem(map_name(m['name']),m['id'])
+        self.map_combo.setCurrentIndex(next(i for i,m in enumerate(self.data['maps']) if m['key']=='woods'))
         top.addWidget(QLabel(tr('Локация')));top.addWidget(self.map_combo)
         self.side=QComboBox();self.side.addItem(tr('ЧВК'),'pmc');self.side.addItem(tr('Дикий'),'scav');top.addWidget(self.side)
         top.addStretch();layout.addLayout(top)
-        layout.addWidget(small(tr(f"Данные Tarkov.dev · regular / PvP · снимок {DATA['snapshot']} · только ручной выбор, без связи с игрой")))
+        layout.addWidget(small(tr(f"Данные Tarkov.dev · {MODES[self.mode]} · снимок {self.data['snapshot']} · только ручной выбор, без связи с игрой")))
         splitter=QSplitter();layout.addWidget(splitter,1)
         left=QWidget();ll=QVBoxLayout(left);ll.setContentsMargins(3,3,3,3)
         section=QLabel(tr('Точки рейда'));section.setObjectName('section');ll.addWidget(section)
@@ -112,8 +114,8 @@ class RaidWindow(QMainWindow):
         from prep_model import checklist
         if self.prep_guides is None:
             parent=self.parent()
-            self.prep_guides=parent.quest_page.guides if parent and hasattr(parent,'quest_page') else GuideStore()
-        return checklist(self.selected_goals(),self.m['name'],{m['name'] for m in DATA['maps']},self.quest_store,self.prep_guides)
+            self.prep_guides=parent.quest_page.guides if parent and hasattr(parent,'quest_page') else GuideStore(self.mode)
+        return checklist(self.selected_goals(),self.m['name'],{m['name'] for m in self.data['maps']},self.quest_store,self.prep_guides)
     def refresh_preparation(self):
         self.prep_btn.setText(tr(f'Подготовка к рейду ({len({q["task"] for q in self.selected_goals()})})'))
         if self.prep_dialog is not None and self.prep_dialog.isVisible():
@@ -130,7 +132,7 @@ class RaidWindow(QMainWindow):
     def open_source(self):QDesktopServices.openUrl(QUrl(self.m['url']))
     def faction_ok(self,s):return self.side.currentData() in s['sides'] or 'all' in s['sides']
     def change_map(self,*_):
-        self.m=next(m for m in DATA['maps'] if m['id']==self.map_combo.currentData());self.experimental.blockSignals(True);self.experimental.setEnabled(self.m['key'] in ('woods','customs','shoreline','lighthouse'));self.experimental.setChecked(False);self.experimental.blockSignals(False);self.route=[];self.checked=set();self.confirm.blockSignals(True);self.confirm.setChecked(False);self.confirm.blockSignals(False)
+        self.m=next(m for m in self.data['maps'] if m['id']==self.map_combo.currentData());self.experimental.blockSignals(True);self.experimental.setEnabled(self.m['key'] in ('woods','customs','shoreline','lighthouse'));self.experimental.setChecked(False);self.experimental.blockSignals(False);self.route=[];self.checked=set();self.confirm.blockSignals(True);self.confirm.setChecked(False);self.confirm.blockSignals(False)
         self.raw_spawns=[s for s in self.m['spawns'] if self.faction_ok(s)]
         self.spawn_groups=groups(self.raw_spawns,self.m['key'],self.m['rotation'])
         self.populate_spawns()
@@ -260,7 +262,7 @@ class RaidWindow(QMainWindow):
         if q and q['url']:QDesktopServices.openUrl(QUrl(q['url']))
     def save_progress(self):
         try:
-            PROFILE.parent.mkdir(parents=True,exist_ok=True);tmp=PROFILE.with_suffix('.tmp');tmp.write_text(json.dumps({'completed':sorted(self.completed)},ensure_ascii=False),encoding='utf-8');tmp.replace(PROFILE)
+            self.profile.parent.mkdir(parents=True,exist_ok=True);tmp=self.profile.with_suffix('.tmp');tmp.write_text(json.dumps({'completed':sorted(self.completed)},ensure_ascii=False),encoding='utf-8');tmp.replace(self.profile)
         except OSError as e:QMessageBox.warning(self,tr('Не удалось сохранить прогресс'),str(e))
     def toggle_done(self):
         q=self.selected_quest()

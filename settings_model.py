@@ -1,8 +1,8 @@
 """Local preferences and explicit, per-user Windows startup registration."""
 import json,sys,subprocess,zipfile
 from pathlib import Path
-DEFAULTS={'language':'ru','tray':False,'close_to_tray':False,'minimize_to_tray':False,'start_hidden':False,'remember_window':True,'start_view':'quests','geometry':'','tutorial_seen':False}
-VERSION='0.3.5'
+DEFAULTS={'language':'ru','tray':False,'close_to_tray':False,'minimize_to_tray':False,'start_hidden':False,'remember_window':True,'start_view':'quests','geometry':'','tutorial_seen':False,'game_mode':'regular'}
+VERSION='0.3.6'
 OFFICIAL_REPO='Artem877/TarkovNavigator'
 SHORTCUT_DEFAULTS={'maps':'Ctrl+M','tree':'Ctrl+T','import':'Ctrl+I','search':'Ctrl+F','card':'Ctrl+K'}
 DEFAULTS.update({'opacity':100,'scale':100,'pin_cards':False,'release_repo':OFFICIAL_REPO,'auto_update':True,'include_beta':True,'skipped_update':'',**{'key_'+k:v for k,v in SHORTCUT_DEFAULTS.items()}})
@@ -25,6 +25,8 @@ class Preferences:
             except (OSError,ValueError,TypeError) as e:self.warning=str(e)
     @staticmethod
     def normalize(values):
+        from catalog_data import valid_mode
+        values['game_mode']=valid_mode(values['game_mode'])
         values['opacity']=max(60,min(100,values['opacity']))
         values['scale']=max(80,min(125,values['scale']))
         if not values['tray']:
@@ -65,7 +67,8 @@ class WindowsStartup:
 def make_backup(destination,profile):
     """Only local game-helper progress, never screenshots or stash data."""
     profile=Path(profile);destination=Path(destination)
-    names=['quest_status.json','raid_progress.json']
+    from catalog_data import MODES,progress_name
+    names=[progress_name(stem,mode) for mode in MODES for stem in ('quest_status','raid_progress')]
     files=[profile/n for n in names if (profile/n).is_file()]
     if not files:return 0
     tmp=destination.with_name(destination.name+'.tmp')

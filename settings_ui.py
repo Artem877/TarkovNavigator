@@ -29,8 +29,9 @@ class SettingsDialog(QDialog):
         if current and current!=startup_command():g.addWidget(muted(l('Автозапуск указывает на другую папку. Сохранение обновит путь.','Startup points to a different folder. Saving updates the path.')))
         if not self.startup.supported or self.startup_error:g.addWidget(muted(l('Автозапуск доступен только на Windows.','Startup is available only on Windows.') if not self.startup_error else self.startup_error))
         form=QFormLayout();self.language=QComboBox();self.language.addItem('Русский','ru');self.language.addItem('English','en');self.language.setCurrentIndex(self.language.findData(self.prefs['language']));form.addRow(l('Язык интерфейса','Interface language'),self.language)
+        self.game_mode=QComboBox();self.game_mode.addItem('PvP','regular');self.game_mode.addItem('PvE','pve');self.game_mode.addItem(l('Сезонный PvP','Seasonal PvP'),'pvp-season');self.game_mode.setCurrentIndex(self.game_mode.findData(self.prefs['game_mode']));form.addRow(l('Режим игры','Game mode'),self.game_mode)
         self.view=QComboBox();self.view.addItem(l('Мои задания','My quests'),'quests');self.view.addItem(l('Карты и рейды','Maps and raids'),'maps');self.view.setCurrentIndex(self.view.findData(self.prefs['start_view']));form.addRow(l('При запуске открыть','Open at startup'),self.view);g.addLayout(form)
-        g.addWidget(muted(l('Язык применяется после перезапуска. В английском режиме часть названий предметов и подробных руководств может оставаться на русском.','Language takes effect on restart. Some item names and detailed guides may remain in Russian.')))
+        g.addWidget(muted(l('Язык и режим игры применяются после перезапуска. Прогресс режимов хранится отдельно. В английском режиме часть названий предметов и подробных руководств может оставаться на русском.','Language and game mode take effect on restart. Mode progress is stored separately. Some item names and detailed guides may remain in Russian.')))
         self.remember=QCheckBox(l('Запоминать размер и положение главного окна','Remember main window size and position'));self.remember.setChecked(self.prefs['remember_window']);g.addWidget(self.remember)
         self.tutorial_button=QPushButton(l('Посмотреть обучение','View tutorial'));self.tutorial_button.clicked.connect(lambda:parent.open_tutorial(self));g.addWidget(self.tutorial_button)
         g.addStretch();tabs.addTab(general,l('Общие','General'))
@@ -104,7 +105,7 @@ class SettingsDialog(QDialog):
         except OSError as e:QMessageBox.warning(self,l('Ошибка','Error'),str(e));return
         QMessageBox.information(self,l('Резервная копия','Progress backup'),l(f'Сохранено файлов: {n}.' if n else 'Прогресс ещё не создан.',f'Files saved: {n}.' if n else 'No progress files yet.'))
     def save(self):
-        new={'language':self.language.currentData(),'start_view':self.view.currentData(),'remember_window':self.remember.isChecked(),'tray':self.tray.isChecked(),'close_to_tray':self.close_tray.isChecked(),'minimize_to_tray':self.min_tray.isChecked(),'start_hidden':self.start_hidden.isChecked()}
+        new={'language':self.language.currentData(),'game_mode':self.game_mode.currentData(),'start_view':self.view.currentData(),'remember_window':self.remember.isChecked(),'tray':self.tray.isChecked(),'close_to_tray':self.close_tray.isChecked(),'minimize_to_tray':self.min_tray.isChecked(),'start_hidden':self.start_hidden.isChecked()}
         try:
             new.update({'opacity':self.opacity.value(),'scale':self.scale.value(),'pin_cards':self.pin.isChecked(),'release_repo':OFFICIAL_REPO,'auto_update':self.auto_update.isChecked(),'include_beta':self.beta.isChecked()})
             shortcuts=[e.keySequence().toString(QKeySequence.PortableText) for e in self.keys.values()]
@@ -120,7 +121,7 @@ class SettingsDialog(QDialog):
             QMessageBox.warning(self,l('Не удалось сохранить','Could not save'),str(e));return
         self.window.apply_preferences()
         from i18n import LANG
-        if new['language']!=LANG:QMessageBox.information(self,l('Язык интерфейса','Interface language'),l('Перезапусти приложение через «Выход», чтобы применить язык.','Exit and restart the app to apply the selected language.'))
+        if new['language']!=LANG or new['game_mode']!=self.window.quest_store.mode:QMessageBox.information(self,l('Перезапуск приложения','Restart required'),l('Перезапусти приложение через «Выход», чтобы применить язык и режим игры.','Exit and restart the app to apply language and game mode.'))
         self.accept()
 
 class AboutDialog(QDialog):
@@ -134,7 +135,7 @@ class AboutDialog(QDialog):
             '<h3>Возможности</h3><p>Карты, квесты, дерево зависимостей, подготовка и план маршрута. Ручной прогресс.</p><h3>Конфиденциальность</h3><p>Нет доступа к процессу игры и телеметрии. Проверка обновлений обращается только к GitHub, если включена. Маршрут приблизительный.</p><h3>Источники и лицензии</h3>',
             '<h3>Features</h3><p>Maps, quests, dependency tree, preparation and route planning. Manual progress.</p><h3>Privacy</h3><p>No game process access or telemetry. Update checks contact GitHub only when enabled. Routes are approximate.</p><h3>Sources and licenses</h3>')+
             '<p><a href="https://tarkov.dev/">Tarkov.dev</a> · <a href="https://github.com/the-hideout/tarkov-dev-svg-maps">Shebuka / Tarkov.dev SVG Maps</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><br><a href="https://doc.qt.io/qtforpython-6/">PySide6 / Qt</a> (LGPL/GPL)</p>'+
-            l('<p>Не связан с Battlestate Games. База PvP — снимок, не актуализация в реальном времени. Собственный код — MIT; карты и данные имеют отдельные лицензии.</p>','<p>Not affiliated with Battlestate Games. PvP database snapshot, not live updates. Original code is MIT; maps and data have separate licenses.</p>')+
+            l('<p>Не связан с Battlestate Games. Базы PvP, PvE и сезонного PvP — снимки, не актуализация в реальном времени. Собственный код — MIT; карты и данные имеют отдельные лицензии.</p>','<p>Not affiliated with Battlestate Games. PvP, PvE and seasonal PvP database snapshots, not live updates. Original code is MIT; maps and data have separate licenses.</p>')+
             l('<h3>Юридическая информация</h3>','<h3>Legal information</h3>')+
             '<p><a href="https://github.com/Artem877/TarkovNavigator/blob/main/LEGAL.md">Legal / Юридическое уведомление</a> · <a href="https://github.com/Artem877/TarkovNavigator/blob/main/RIGHTS.md">Rights holders / Правообладателям</a> · <a href="https://github.com/Artem877/TarkovNavigator/blob/main/LICENSES.md">Licenses / Лицензии</a></p>'+
             f'<p>Python {sys.version.split()[0]} · Qt {qVersion()} (LGPLv3)</p>')

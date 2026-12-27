@@ -6,6 +6,7 @@ from PySide6.QtWidgets import *
 from guide_model import render_guide
 from quest_model import STATUSES
 from prep_display import landmarks
+from quest_photos import PhotoDialog,append_section,photo_button_text
 from theme import app_icon
 
 def line(text='',style=None):
@@ -46,17 +47,20 @@ class QuestCardDialog(QDialog):
         self.map_page=QWidget();self.map_layout=QVBoxLayout(self.map_page);self.map_layout.setContentsMargins(8,8,8,8)
         self.map_combo=QComboBox()
         for mid,n in q['geo'].items():self.map_combo.addItem(tr(f"{map_name(store.data['maps'].get(mid,mid))} · {n} точек"),mid)
-        if not q['geo']:self.map_combo.addItem(tr('Любая локация' if q.get('any_location') else ('Арена' if q.get('arena') else 'Нет координат в базе')),None)
+        if not q['geo'] and q.get('curated') and q['maps']:
+            for k in q['maps']:self.map_combo.addItem(map_name(store.data['maps'][k])+(' · no exact pins' if english() else ' · без точных меток'),k)
+        elif not q['geo']:self.map_combo.addItem(tr('Любая локация' if q.get('any_location') else ('Арена' if q.get('arena') else 'Нет координат в базе')),None)
         self.map_layout.addWidget(self.map_combo)
         self.mini_info=line('','muted');self.map_layout.addWidget(self.mini_info)
         self.map_layout.addStretch()
-        self.map_btn=QPushButton(tr('Показать на полной карте'));self.map_btn.setObjectName('primary');self.map_btn.setEnabled(bool(q['geo']));self.map_btn.clicked.connect(self.open_map);self.map_layout.addWidget(self.map_btn)
+        self.map_btn=QPushButton(tr('Показать на полной карте'));self.map_btn.setObjectName('primary');self.map_btn.setEnabled(bool(q['geo'] or (q.get('curated') and q['maps'])));self.map_btn.clicked.connect(self.open_map);self.map_layout.addWidget(self.map_btn)
         self.tabs.addTab(self.map_page,tr('Карта'))
         self.tabs.currentChanged.connect(self.tab_changed);self.map_combo.currentIndexChanged.connect(self.update_mini)
         options=QHBoxLayout();root.addLayout(options)
         self.pin=QCheckBox('Always on top' if english() else 'Поверх окон');self.pin.toggled.connect(self.set_pinned);options.addWidget(self.pin)
         self.opacity=QSlider(Qt.Horizontal);self.opacity.setRange(60,100);self.opacity.setValue(100);self.opacity.setMaximumWidth(110);self.opacity.valueChanged.connect(lambda value:self.setWindowOpacity(value/100));options.addWidget(QLabel('Opacity' if english() else 'Прозрачность'));options.addWidget(self.opacity);options.addStretch()
         actions=QHBoxLayout();root.addLayout(actions)
+        self.photos_btn=QPushButton(photo_button_text(store,q));self.photos_btn.clicked.connect(self.open_photos);actions.addWidget(self.photos_btn)
         self.wiki_btn=QPushButton(tr('Вики'));self.wiki_btn.setEnabled(bool(q['url']));self.wiki_btn.clicked.connect(self.open_wiki);actions.addWidget(self.wiki_btn)
         self.catalog_btn=QPushButton(tr('В каталоге'));self.catalog_btn.clicked.connect(lambda:self.show_catalog.emit(self.key));actions.addWidget(self.catalog_btn)
         actions.addStretch()
@@ -74,7 +78,7 @@ class QuestCardDialog(QDialog):
         self.reqs.setVisible(on);self.req_button.setArrowType(Qt.DownArrow if on else Qt.RightArrow)
     def refresh_status(self):
         q=self.store.by_id[self.key];current=self.store.status(self.key)
-        scope=', '.join(map_name(self.store.data['maps'][m]) for m in q['maps']) if q['maps'] else tr('Арена' if q.get('arena') else 'Любая локация')
+        scope=', '.join(map_name(self.store.data['maps'][m]) for m in q['maps']) if q['maps'] else ('See conditions' if english() else 'Смотри условия') if q.get('curated') else tr('Арена' if q.get('arena') else 'Любая локация')
         self.info.setText(tr(f"{q['trader']} · Уровень: {q['level'] or '—'} · {STATUSES[current]}")+' · '+scope)
         for k,b in self.status_buttons.items():
             b.setEnabled(k!=current)
@@ -91,10 +95,14 @@ class QuestCardDialog(QDialog):
             places=landmarks([p for p in m['quests'] if p['task']==self.key])
             if places:orientations[m['name']]=places
         scroll=self.objectives.verticalScrollBar().value()
-        self.objectives.setHtml(render_guide(self.guides.get(self.key),self.guides.verified.get(self.key),self.stash_provider() if self.stash_provider else None,set(self.store.data['maps'].values()),orientations,self.expanded))
+        self.objectives.setHtml(append_section(render_guide(self.guides.get(self.key),self.guides.verified.get(self.key),self.stash_provider() if self.stash_provider else None,set(self.store.data['maps'].values()),orientations,self.expanded),self.store,q))
         self.objectives.verticalScrollBar().setValue(scroll)
+    def open_photos(self):
+        q=self.store.by_id[self.key];PhotoDialog(self,self.store,q).exec()
+        self.photos_btn.setText(photo_button_text(self.store,q));self.refresh_guide()
     def guide_link(self,url):
-        if url.toString()=='navigator:prep-variants':
+        if url.toString()=='navigator:photos':self.open_photos()
+        elif url.toString()=='navigator:prep-variants':
             self.expanded=not self.expanded;self.refresh_guide()
         elif url.scheme() in ('https','http'):QDesktopServices.openUrl(url)
     def tab_changed(self,index):

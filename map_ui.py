@@ -10,6 +10,8 @@ from quest_model import matches
 from catalog_data import maps_for,progress_name,MODES
 from spawn_groups import groups,landmark_name
 from theme import brand_header,app_icon
+from season_content import active as season_active,documents_for
+from season_pins import DocumentPins,approximate_areas,unproject
 BASE=Path(__file__).resolve().parent
 DATA=json.loads((BASE/'map_index.json').read_text(encoding='utf-8'))
 PROFILE=Path(QStandardPaths.writableLocation(QStandardPaths.AppDataLocation))/'raid_progress.json'
@@ -20,6 +22,7 @@ def btn(s,fn):
  b=QPushButton(s);b.clicked.connect(fn);return b
 class MapView(QGraphicsView):
     marker=Signal(str,str)
+    map_clicked=Signal(QPointF)
     def __init__(self):
         super().__init__();self.scene_obj=QGraphicsScene(self);self.setScene(self.scene_obj);self.setRenderHints(QPainter.Antialiasing|QPainter.SmoothPixmapTransform)
         self.setDragMode(QGraphicsView.ScrollHandDrag);self.setTransformationAnchor(QGraphicsView.AnchorUnderMouse);self.setBackgroundBrush(QColor('#101820'));self.setMinimumSize(350,300)
@@ -42,6 +45,7 @@ class MapView(QGraphicsView):
         self.down=None
         super().mouseReleaseEvent(e)
         if picked:self.marker.emit(*picked)
+        elif e.button()==Qt.RightButton:self.map_clicked.emit(self.mapToScene(e.position().toPoint()))
     def fit_map(self):
         if not self.scene_obj.sceneRect().isEmpty():self.fitInView(self.scene_obj.sceneRect(),Qt.KeepAspectRatio)
 
@@ -49,6 +53,7 @@ class RaidWindow(QMainWindow):
     def __init__(self,parent=None,quest_store=None,stash_provider=None):
         super().__init__(parent);self.quest_store=quest_store;self.stash_provider=stash_provider;self.prep_dialog=None;self.prep_guides=None;self.setWindowTitle(tr('Tarkov Navigator · Карты и план рейда'));self.resize(1450,900);self.setMinimumSize(1050,620);self.setWindowIcon(app_icon())
         self.mode=quest_store.mode if quest_store is not None else 'regular';self.data=maps_for(self.mode);self.profile=PROFILE if self.mode=='regular' else PROFILE.with_name(progress_name('raid_progress',self.mode))
+        self.doc_pins=DocumentPins((quest_store.path.parent if quest_store else self.profile.parent)/'untar_document_pins.json');self._season_frame=None
         self.m=None;self.route=[];self.checked=set();self.completed=set();self._mapcache={};self._pointcache={};self._walkcache={};self._pathcache={}
         try:self.completed=set(json.loads(self.profile.read_text(encoding='utf-8')).get('completed',[]))
         except (OSError,ValueError):pass
@@ -88,7 +93,11 @@ class RaidWindow(QMainWindow):
         ml.addLayout(bar);self.view=MapView();ml.addWidget(self.view,1)
         flags=QHBoxLayout();self.show_spawns=QCheckBox(tr('Спавны'));self.show_spawns.setChecked(True);self.show_exits=QCheckBox(tr('Выходы'));self.show_exits.setChecked(True);self.show_quests=QCheckBox(tr('Цели'));self.show_quests.setChecked(self.only_active.isChecked());self.show_hazards=QCheckBox(tr('Риски'));self.show_hazards.setChecked(True)
         for w in [self.show_spawns,self.show_exits,self.show_quests,self.show_hazards]:flags.addWidget(w);w.toggled.connect(lambda _:self.render())
-        ml.addLayout(flags);ml.addWidget(small(tr('Синие — спавны · зелёные — выходы · жёлтые — квесты · красное — известные опасные зоны. Колесо: масштаб; перетаскивание: панорама.')))
+        self.season_layer=QCheckBox('UNTAR / Season 2');flags.addWidget(self.season_layer);self.season_layer.toggled.connect(lambda _:self.render())
+        ml.addLayout(flags)
+        self.season_hint=small('');ml.addWidget(self.season_hint)
+        self.view.map_clicked.connect(self.add_document_pin)
+        ml.addWidget(small(tr('Синие — спавны · зелёные — выходы · жёлтые — квесты · красное — известные опасные зоны. Колесо: масштаб; перетаскивание: панорама.')))
         splitter.addWidget(middle)
         right=QWidget();rl=QVBoxLayout(right);rl.setContentsMargins(5,3,5,3)
         self.prep_btn=btn(tr('Подготовка к рейду (0)'),self.open_preparation);self.prep_btn.setObjectName('primary');section=QLabel(tr('План посещения'));section.setObjectName('section');rl.addWidget(section);self.summary=QLabel(tr('Выбери точки и построй план.'));self.summary.setWordWrap(True);self.summary.setStyleSheet('color:#a8d7b4;font-weight:600');rl.addWidget(self.summary)
@@ -102,7 +111,19 @@ class RaidWindow(QMainWindow):
         self.qlist.itemChanged.connect(self.quest_checked);self.view.marker.connect(self.marker_clicked)
         self.only_active.toggled.connect(self.active_filter_changed)
         if self.quest_store:self.quest_store.changed.connect(self.quest_status_changed)
-        self.change_map()
+        self.change_map();self.update_season_controls()
+    def update_season_controls(self):
+        on=season_active()
+        if not on and self.season_layer.isChecked():self.season_layer.setChecked(False)
+        self.season_layer.setVisible(on);self.season_hint.setVisible(on and self.season_layer.isChecked())
+    def add_document_pin(self,pt):
+        if not season_active() or not self.season_layer.isChecked() or not self._season_frame or not documents_for(self.m['key']):return
+        x0,y0,scale,W,H=self._season_frame
+        if not (0<=pt.x()<=W and 0<=pt.y()<=H):return
+        label,ok=QInputDialog.getText(self,'Personal document spawn' if english() else 'Личный спавн документа','Document type and landmark (your observation)' if english() else 'Тип документа и ориентир (твоя проверка)')
+        if ok and label.strip():
+            try:self.doc_pins.add(self.m['id'],label,unproject(x0+pt.x()/scale,y0+pt.y()/scale,self.m['rotation']));self.render()
+            except (OSError,ValueError) as exc:QMessageBox.warning(self,'Error',str(exc))
     def selected_goals(self):
         return [q for q in self.m['quests'] if q['id'] in self.checked] if self.m else []
     def open_tree(self):
@@ -245,6 +266,12 @@ class RaidWindow(QMainWindow):
     def get(self,typ,key):
         return next((x for x in self.m[{'spawn':'spawns','exit':'exits','quest':'quests'}[typ]] if x['id']==key),None)
     def marker_clicked(self,typ,key):
+        if typ=='document':
+            row=next((x for x in self.doc_pins.rows if x['id']==key),None)
+            if row and QMessageBox.question(self,'Personal pin' if english() else 'Личная отметка',row['label']+'\n'+('Remove this personal pin?' if english() else 'Удалить эту личную отметку?'))==QMessageBox.Yes:
+                try:self.doc_pins.remove(key);self.render()
+                except OSError as exc:QMessageBox.warning(self,'Error',str(exc))
+            return
         if typ in ('spawn','exit'):
             cb=self.spawn if typ=='spawn' else self.exit;idx=cb.findData(key)
             if idx!=-1:cb.setCurrentIndex(idx)
@@ -327,6 +354,7 @@ class RaidWindow(QMainWindow):
             if not projected:projected=[(0,0),(100,100)]
             x0=min(x for x,y in projected)-10;y0=min(y for x,y in projected)-10;x1=max(x for x,y in projected)+10;y1=max(y for x,y in projected)+10
         scale=1000/max(1,x1-x0,y1-y0);W=(x1-x0)*scale;H=(y1-y0)*scale
+        self._season_frame=(x0,y0,scale,W,H) if self.m.get('bounds') else None
         def xy(p):
             x,y=project(p,rot);return QPointF((x-x0)*scale,(y-y0)*scale)
         def rect_from(bounds):
@@ -339,6 +367,11 @@ class RaidWindow(QMainWindow):
             self.map_kind.setText(tr('Схема координат · карта-изображение недоступна'))
             for n in range(0,int(W)+1,50):sc.addLine(n,0,n,H,QPen(QColor('#293844')))
             for n in range(0,int(H)+1,50):sc.addLine(0,n,W,n,QPen(QColor('#293844')))
+        if self.m.get('unmapped'):
+            self.map_kind.setText('End of the Line · '+('map data pending' if english() else 'карта и координаты ещё не опубликованы в нашей базе'))
+            sc.clear();sc.setSceneRect(QRectF(0,0,500,300));self.credit.setText('Use Source map for access guide.' if english() else 'Открой «Источник карты» для руководства по доступу.');self.season_hint.hide()
+            if fit:self.view.fit_map()
+            return
         self.credit.setText((tr('Карта: ')+self.m['author']+' / Tarkov.dev · CC BY-NC-SA 4.0\n' if pix else tr('Схема из координат API\n'))+tr('Внешняя карта и источники — кнопка сверху.'))
         if self.show_hazards.isChecked():
             fill=QColor('#f36e69');fill.setAlpha(63)
@@ -409,6 +442,19 @@ class RaidWindow(QMainWindow):
         for q in self.m['quests']:
             chosen=q['id'] in self.checked
             if self.quest_visible(q) and (chosen or (self.show_quests.isChecked() and (not self.only_unfinished.isChecked() or self.qkey(q) not in self.completed))):mark('quest',q,chosen)
+        on=season_active() and self.season_layer.isChecked()
+        self.season_hint.setVisible(on)
+        if on:
+            docs=documents_for(self.m['key'])
+            prefix='Document types: ' if english() else 'Типы документов: '
+            self.season_hint.setText((prefix+', '.join(e if english() else r for r,e in docs) if docs else ('No confirmed document types' if english() else 'Нет подтверждённых типов документов'))+
+                (' · Right click: personal pin; click existing purple pin to remove. Dashed circles: approximate quest areas, not spawns.' if english() else ' · ПКМ: личная точка; клик по фиолетовой — удаление. Пунктир — приблизительные районы квестов, не спавны.'))
+            for pos,description in approximate_areas(self.m,self.mode):
+                p=xy(pos);r=16;pen=QPen(QColor('#b39cff'),2,Qt.DashLine)
+                item=sc.addEllipse(p.x()-r,p.y()-r,r*2,r*2,pen);item.setZValue(4);item.setToolTip(('Approximate area: ' if english() else 'Приблизительный район: ')+description)
+            for row in self.doc_pins.for_map(self.m['id']):
+                p=xy(row['pos']);r=7;item=sc.addEllipse(p.x()-r,p.y()-r,r*2,r*2,QPen(QColor('#eeeeee'),1),QBrush(QColor('#b39cff')))
+                item.setData(0,'document');item.setData(1,row['id']);item.setZValue(10);item.setToolTip(('Personal pin: ' if english() else 'Личная точка: ')+row['label'])
         for n,(typ,q) in enumerate(self.route):
             p=xy(q['pos']);t=sc.addSimpleText(str(n+1),QFont('Segoe UI',10,QFont.Bold));t.setBrush(QBrush(QColor('#fff')));t.setPos(p.x()-t.boundingRect().width()/2,p.y()-25);t.setZValue(12)
         sc.setSceneRect(QRectF(-25,-25,W+50,H+50).united(sc.itemsBoundingRect().adjusted(-10,-10,10,10)))

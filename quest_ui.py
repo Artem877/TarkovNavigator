@@ -8,6 +8,7 @@ from catalog_data import MODES,maps_for
 from mini_map import QuestMiniMap
 from theme import brand_header
 from prep_display import landmarks
+from quest_photos import PhotoDialog,append_section,photo_button_text
 
 class QuestTable(QAbstractTableModel):
     HEADERS=[tr('Задание'),tr('Торговец'),tr('Уровень'),tr('Точки'),tr('Статус')]
@@ -96,6 +97,7 @@ class QuestPage(QWidget):
         self.mini_info=label('','muted');right.addWidget(self.mini_info)
         self.map_btn=button(tr('Показать на полной карте'),self.open_map,True);right.addWidget(self.map_btn)
         self.coverage=label('','muted');right.addWidget(self.coverage)
+        self.photos_btn=button(photo_button_text(store,None),self.open_photos);right.addWidget(self.photos_btn)
         self.objectives=QTextBrowser();self.objectives.setOpenExternalLinks(False);self.objectives.setOpenLinks(False);self.objectives.anchorClicked.connect(self.guide_link);self.objectives.setMinimumHeight(160);right.addWidget(self.objectives,1)
         self.wiki_btn=button(tr('Подробное описание на вики'),self.open_wiki);right.addWidget(self.wiki_btn)
         self.footer=label(tr('Статусы сохраняются локально. Отметка задачи не подтверждает её выполнение в игре.'),'muted');right.addWidget(self.footer)
@@ -140,20 +142,22 @@ class QuestPage(QWidget):
     def update_detail(self):
         q=self.current();self.objectives.clear();self.map_combo.blockSignals(True);self.map_combo.clear()
         for k,b in self.state_buttons.items():b.setEnabled(bool(q) and self.store.status(q['id'])!=k)
-        self.map_btn.setEnabled(bool(q and q['geo']));self.wiki_btn.setEnabled(bool(q and q['url']))
+        self.photos_btn.setEnabled(bool(q));self.photos_btn.setText(photo_button_text(self.store,q));self.map_btn.setEnabled(bool(q and (q['geo'] or (q.get('curated') and q['maps']))));self.wiki_btn.setEnabled(bool(q and q['url']))
         if not q:
-            self.name.setText(tr('Нет выбранного задания'));self.english.clear();self.info.clear();self.reqs.clear();self.coverage.clear();self.map_combo.blockSignals(False);self.update_mini();return
+            self.mini.hide();self.name.setText(tr('Нет выбранного задания'));self.english.clear();self.info.clear();self.reqs.clear();self.coverage.clear();self.map_combo.blockSignals(False);self.update_mini();return
         self.name.setText(quest_name(q));self.english.setText(secondary_name(q))
-        scope=', '.join(map_name(self.store.data['maps'][m]) for m in q['maps']) if q['maps'] else tr('Арена' if q.get('arena') else 'Любая локация')
+        scope=', '.join(map_name(self.store.data['maps'][m]) for m in q['maps']) if q['maps'] else ('See conditions' if english() else 'Смотри условия') if q.get('curated') else tr('Арена' if q.get('arena') else 'Любая локация')
         self.info.setText(tr(f"{q['trader']}  •  Уровень: {q['level'] or '—'}  •  {STATUSES[self.store.status(q['id'])]}")+'  •  '+scope)
         g=self.guides.get(q['id']);verified=self.guides.verified.get(q['id'])
-        self.coverage.setText(tr('Проверенное прохождение') if verified else tr('Цели задания · без подробного маршрута'))
+        self.coverage.setText(('Community guide · check in-game' if english() else 'Сведения сообщества · сверяй в игре') if verified and verified.get('quality') else tr('Проверенное прохождение') if verified else tr('Цели задания · без подробного маршрута'))
         self.render_current_guide()
         names=[quest_name(self.store.by_id[k]) for k in q['requirements'] if k in self.store.by_id]
         self.reqs.setText(tr('Предшествующие задания: ')+', '.join(names) if names else tr('Предшествующие задания в базе не указаны.'))
         for k,n in q['geo'].items():self.map_combo.addItem(tr(f"{map_name(self.store.data['maps'].get(k,k))} · {n} точек"),k)
-        if not q['geo']:self.map_combo.addItem(tr('Любая локация' if q.get('any_location') else ('Арена' if q.get('arena') else 'У задания нет координат в базе')),None)
-        self.map_combo.blockSignals(False);self.update_mini()
+        if not q['geo'] and q.get('curated') and q['maps']:
+            for k in q['maps']:self.map_combo.addItem(map_name(self.store.data['maps'][k])+(' · no exact pins' if english() else ' · без точных меток'),k)
+        elif not q['geo']:self.map_combo.addItem(tr('Любая локация' if q.get('any_location') else ('Арена' if q.get('arena') else 'У задания нет координат в базе')),None)
+        self.mini.setVisible(bool(q['geo']));self.map_combo.blockSignals(False);self.update_mini()
     def update_mini(self,*_):
         q=self.current();mid=self.map_combo.currentData()
         points=self.mini.show_quest(mid,q['id'] if q else None)
@@ -169,9 +173,15 @@ class QuestPage(QWidget):
             if not m:continue
             places=landmarks([p for p in m['quests'] if p['task']==q['id']])
             if places:orientations[m['name']]=places
-        self.objectives.setHtml(render_guide(self.guides.get(q['id']),self.guides.verified.get(q['id']),self.stash_provider() if self.stash_provider else None,set(self.store.data['maps'].values()),orientations,self.expanded_variants))
+        self.objectives.setHtml(append_section(render_guide(self.guides.get(q['id']),self.guides.verified.get(q['id']),self.stash_provider() if self.stash_provider else None,set(self.store.data['maps'].values()),orientations,self.expanded_variants),self.store,q))
+    def open_photos(self):
+        q=self.current()
+        if q:
+            PhotoDialog(self,self.store,q).exec()
+            self.photos_btn.setText(photo_button_text(self.store,q));self.render_current_guide()
     def guide_link(self,url):
-        if url.toString()=='navigator:prep-variants':
+        if url.toString()=='navigator:photos':self.open_photos()
+        elif url.toString()=='navigator:prep-variants':
             self.expanded_variants=not self.expanded_variants;self.render_current_guide()
         elif url.scheme() in ('https','http'):QDesktopServices.openUrl(url)
     def open_map(self):

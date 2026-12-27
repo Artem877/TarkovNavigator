@@ -6,8 +6,8 @@ import map_ui
 a=QApplication([]);a.setStyle('Fusion');a.setStyleSheet(STYLE)
 with tempfile.TemporaryDirectory() as d:
     p=Path(d)/'quest.json';map_ui.PROFILE=Path(d)/'raid.json'
-    w=Window(QuestStore(p));w.show();a.processEvents();q=w.quest_page;assert q.proxy.rowCount()==506
-    q.location.setCurrentIndex(q.location.findData('none'));assert q.proxy.rowCount()==271;q.reset_filters()
+    w=Window(QuestStore(p));w.show();a.processEvents();q=w.quest_page;assert q.proxy.rowCount()==512
+    q.location.setCurrentIndex(q.location.findData('none'));assert q.proxy.rowCount()==277;q.reset_filters()
     q.search.setText('ice cream cones');assert q.proxy.rowCount()==1
     q.search.setText('Рожки для мороженого');assert q.proxy.rowCount()==1
     q.table.selectRow(0);key=q.current()['id'];q.state_buttons['active'].click();assert w.quest_store.status(key)=='active'

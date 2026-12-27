@@ -8,7 +8,7 @@ from settings_model import Preferences
 class CatalogModes(unittest.TestCase):
     def test_complete_mode_sources_and_pins(self):
         distinct=set()
-        for mode,count in [('regular',506),('pve',502),('pvp-season',465)]:
+        for mode,count in [('regular',512),('pve',508),('pvp-season',475)]:
             data=catalogue(mode);quests={q['id']:q for q in data['catalog']['quests']}
             self.assertEqual(len(quests),count);self.assertEqual(set(quests),set(data['guides']));distinct.update(quests)
             for m in maps_for(mode)['maps']:
@@ -18,7 +18,7 @@ class CatalogModes(unittest.TestCase):
             self.assertTrue(shots)
             for s in shots:
                 self.assertIn('оружие:',s['text']);self.assertIn('локация:',s['text']);self.assertFalse('тип не указан' in s['text'])
-        self.assertEqual(len(distinct),529)
+        self.assertEqual(len(distinct),539)
     def test_combat_and_locations(self):
         data=catalogue('regular');w=next(q for q in data['catalog']['quests'] if q['en']=='The Tarkov Shooter - Part 2')
         g=data['guides'][w['id']];self.assertTrue(w['any_location'])

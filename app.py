@@ -18,7 +18,10 @@ class Window(QMainWindow):
         self.snapshot=None;self.snapshot_path=None;self.raid_window=None;self.tree_window=None;self.shortcuts=[]
         from quest_ui import QuestPage
         self.quest_page=QuestPage(self.quest_store,self,lambda:self.snapshot)
-        self.setCentralWidget(self.quest_page)
+        self.main_tabs=QTabWidget();self.main_tabs.addTab(self.quest_page,'Quests' if english() else 'Мои задания')
+        self.main_tabs.tabBar().hide();self.season_page=None;self.setCentralWidget(self.main_tabs)
+        self.season_timer=QTimer(self);self.season_timer.timeout.connect(self.update_season_tab);self.season_timer.start(60000)
+        self.update_season_tab()
         self.quest_page.show_map.connect(self.open_quest_map)
         self.quest_page.show_maps.connect(self.open_maps)
         self.quest_page.show_tree.connect(self.open_tree)
@@ -40,6 +43,17 @@ class Window(QMainWindow):
         self.apply_preferences()
         self.updates=None;self.tutorial_dialog=None;self._tutorial_startup=False;self._tutorial_shown_session=False
 
+    def update_season_tab(self):
+        from season_content import active
+        if active():
+            if self.season_page is None:
+                from season_ui import SeasonPage
+                self.season_page=SeasonPage(self);self.main_tabs.addTab(self.season_page,'UNTAR Control');self.main_tabs.tabBar().show()
+            else:self.season_page.tick()
+        elif self.season_page is not None:
+            self.main_tabs.setCurrentWidget(self.quest_page);self.main_tabs.removeTab(self.main_tabs.indexOf(self.season_page))
+            self.season_page.deleteLater();self.season_page=None;self.main_tabs.tabBar().hide()
+        if self.raid_window is not None:self.raid_window.update_season_controls()
     def choose_snapshot(self):
         path,_=QFileDialog.getOpenFileName(self,tr('Сохранённый проект Stash Lab'),'',tr('Проект JSON (*.json)'))
         if path:self.load_snapshot(path)
@@ -61,12 +75,12 @@ class Window(QMainWindow):
         self.statusBar().showMessage(tr('Снимок схрона отключён. Карты и задания доступны.'))
     def open_import(self):
         from quest_import_ui import ImportDialog
-        self.restore_from_tray();dialog=ImportDialog(self,self.quest_store)
+        self.restore_from_tray();self.main_tabs.setCurrentWidget(self.quest_page);dialog=ImportDialog(self,self.quest_store)
         if dialog.exec()==QDialog.Accepted:
             self.quest_page.reset_filters();self.quest_page.status.setCurrentIndex(self.quest_page.status.findData('active'))
             self.statusBar().showMessage((f'Added active: {dialog.added}; completed prerequisites: {dialog.completed}' if english() else f'Активных добавлено: {dialog.added}; завершено по цепочкам: {dialog.completed}'),8000)
     def focus_search(self):
-        self.restore_from_tray();self.quest_page.search.setFocus();self.quest_page.search.selectAll()
+        self.restore_from_tray();self.main_tabs.setCurrentWidget(self.quest_page);self.quest_page.search.setFocus();self.quest_page.search.selectAll()
     def open_selected_card(self):
         key=self.quest_page.current_id
         if key:self.open_tree(key);self.tree_window.open_popup(key)
@@ -77,9 +91,11 @@ class Window(QMainWindow):
         key=key or self.quest_page.current_id or next(iter(self.quest_store.by_id))
         self.tree_window.setWindowOpacity(self.prefs['opacity']/100);self.tree_window.set_focus(key);self.tree_window.show();self.tree_window.raise_()
     def open_card(self,key):
-        self.quest_page.select_quest(key);self.show();self.raise_();self.activateWindow()
+        self.main_tabs.setCurrentWidget(self.quest_page);self.quest_page.select_quest(key);self.show();self.raise_();self.activateWindow()
     def open_quest_map(self,map_id,quest_id):
         self.open_maps();self.raid_window.focus_quest(map_id,quest_id)
+        from season_content import active
+        if active() and self.quest_store.by_id.get(quest_id,{}).get('curated'):self.raid_window.season_layer.setChecked(True)
     def open_maps(self):
         from map_ui import RaidWindow
         if self.raid_window is None:self.raid_window=RaidWindow(self,self.quest_store,lambda:self.snapshot)

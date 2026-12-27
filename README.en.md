@@ -17,8 +17,10 @@
 A standalone desktop companion for Escape from Tarkov on Windows 11. Version 0.3.6 beta; Russian and English UI.
 
 ## Features
+
+- Temporary UNTAR Control tab with a date-based countdown, quest list, raid rules and document types by map; local personal map pins and quest screenshot galleries. The Guiding Hand is available in all modes. Details: [SEASON_2.md](SEASON_2.md).
 - Optional first-run tutorial with eight illustrated steps, skip and replay via Settings → Tutorial.
-- Searchable snapshot of 529 distinct quests across PvP (506), PvE (502) and seasonal PvP (465), with separate progress, conditions and map pins. Select the mode in General settings and restart.
+- Searchable snapshot of 539 distinct quests across PvP (512), PvE (508) and seasonal PvP (475), with separate progress, conditions and map pins. Select the mode in General settings and restart.
 - Community maps, spawn areas, extracts, manual objective selection and approximate visit-order planning.
 - Quest dependencies, separate pinnable quest cards and raid preparation checklists.
 - Local Windows OCR or text import with review of matches and preceding quest parts.
@@ -27,7 +29,7 @@ A standalone desktop companion for Escape from Tarkov on Windows 11. Version 0.3
 ## Install
 Download the Windows x64 installer from [Releases](https://github.com/Artem877/TarkovNavigator/releases). For developers, the source ZIP can also be started using Python 3.12 x64 and START.bat.
 
-The program is an unofficial fan-made tool. It does not read the game's memory, control the game, track position in real time, or poll the game in the background. The quest dataset is a PvP, PvE and seasonal snapshots dated 2026-12-26, not live data. Some data and guides are still in Russian. Routes are approximations, not safe navigation instructions.
+The program is an unofficial fan-made tool. It does not read the game's memory, control the game, track position in real time, or poll the game in the background. The quest dataset is a PvP, PvE and seasonal snapshots dated 2026-12-26 plus curated community supplement from 2026-12-27, not live data. Some data and guides are still in Russian. Routes are approximations, not safe navigation instructions.
 
 Maps are supplied under CC BY-NC-SA 4.0 and upstream authors' anti-cheat restrictions. See [LICENSES.md](LICENSES.md) and [MAPS.md](MAPS.md). Data sources include Tarkov.dev. Game names and trademarks belong to their owners. No affiliation with Battlestate Games.
 

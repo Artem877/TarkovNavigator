@@ -9,7 +9,7 @@ import map_ui
 app=QApplication([]);app.setStyle('Fusion');app.setStyleSheet(STYLE);app.setPalette(palette())
 with tempfile.TemporaryDirectory() as d:
     p=Path(d);map_ui.PROFILE=p/'raid_progress.json'
-    for mode,count in [('regular',512),('pve',508),('pvp-season',475)]:
+    for mode,count in [('regular',506),('pve',502),('pvp-season',465)]:
         prefs=Preferences(p/'settings.json');prefs.save({'game_mode':mode})
         store=QuestStore(p/progress_name('quest_status',mode),mode)
         w=Window(store,prefs);w.show();app.processEvents()

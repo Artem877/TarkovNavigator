@@ -9,9 +9,9 @@ class Quests(unittest.TestCase):
         self.tmp=tempfile.TemporaryDirectory();self.path=Path(self.tmp.name)/'statuses.json';self.store=QuestStore(self.path)
     def tearDown(self):self.tmp.cleanup()
     def test_catalogue(self):
-        self.assertEqual(len(self.store.by_id),512)
+        self.assertEqual(len(self.store.by_id),506)
         self.assertEqual(sum(bool(q['geo']) for q in self.store.by_id.values()),235)
-        self.assertEqual(sum(not q['geo'] for q in self.store.by_id.values()),277)
+        self.assertEqual(sum(not q['geo'] for q in self.store.by_id.values()),271)
         m=json.loads((BASE/'map_index.json').read_text(encoding='utf-8'))
         for loc in m['maps']:
             for q in loc['quests']:self.assertIn(q['task'],self.store.by_id)

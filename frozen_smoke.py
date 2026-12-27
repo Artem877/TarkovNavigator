@@ -12,9 +12,9 @@ def run():
     with tempfile.TemporaryDirectory() as d:
         p=Path(d);map_ui.PROFILE=p/'raid.json'
         w=Window(QuestStore(p/'quest_status.json'),Preferences(p/'settings.json'));w.show();app.processEvents()
-        assert len(w.quest_store.by_id)==512 and not app_icon().isNull()
+        assert len(w.quest_store.by_id)==506 and not app_icon().isNull()
         from catalog_data import catalogue
-        assert len(catalogue('pve')['catalog']['quests'])==508 and len(catalogue('pvp-season')['catalog']['quests'])==475
+        assert len(catalogue('pve')['catalog']['quests'])==502 and len(catalogue('pvp-season')['catalog']['quests'])==465
         w.open_maps();app.processEvents();assert w.raid_window is not None
         w.open_tree();app.processEvents();assert w.tree_window is not None
         assert Path(__file__).with_name('windows_ocr.ps1').is_file()

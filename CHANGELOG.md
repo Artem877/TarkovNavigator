@@ -1,9 +1,7 @@
-# v0.3.7 beta — patch 1.4.0.0 support
-- Temporary UNTAR Control overview, date countdown, rules and document types by map.
-- Curated offline quest supplement: The Guiding Hand (all modes) and early UNTAR tasks (seasonal only); pending steps explicitly marked.
-- Approximate quest areas and private document pins; End of the Line listed without invented geometry.
-- Local user screenshot gallery and sourced landmark references across quest cards.
+# v0.3.8 beta — rollback
 
+- Restore the v0.3.6 application, UI, and 529-quest catalogues. Withdraw the experimental UNTAR Control addition from v0.3.7.
+- Publish under a higher version number so installed v0.3.7 copies can update normally; local user progress is not reset.
 
 # v0.3.6 beta
 

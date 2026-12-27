@@ -5,15 +5,11 @@ from quest_model import norm
 from prep_display import card_rows,compact_items,item_condition,KEY,CONSUMABLE
 from guide_display import clean_step
 from catalog_data import catalogue
-from season_content import curated_walkthrough
 BASE=Path(__file__).resolve().parent
 class GuideStore:
     def __init__(self,mode="regular"):
-        snapshot=catalogue(mode);self.guides=snapshot["guides"]
+        self.guides=catalogue(mode)["guides"]
         self.verified=json.loads((BASE/"verified_guides.json").read_text(encoding="utf-8")) if mode=="regular" else {}
-        for q in snapshot['catalog']['quests']:
-            walkthrough=curated_walkthrough(q)
-            if walkthrough:self.verified[q['id']]=walkthrough
     def get(self,key):return self.guides.get(key,{'prep':[],'handover':[],'gather':[],'steps':[]})
 def item_locations(project,names):
     """Match literal normalized names, never infer count from stack size or FIR."""
@@ -71,8 +67,7 @@ def render_guide(guide,verified,project=None,map_names=(),orientations=None,expa
             note=verified['note'].replace('Проверь требуемый статус эвакуации в текущей версии; в снимке API указаны «Выжил» или «Пробежка».','Допустимые статусы: «Выжил» или «Пробежка»; проверь условия задания в игре.').replace('Список допустимых вариантов берётся из снимка API, ниже.','Допустимые варианты — ниже.')
             out.append(paragraph(note))
         for i,url in enumerate(verified['sources'],1):out.append(f'<p><a style="color:#dfbd88" href="{html.escape(url,quote=True)}">{tr("Источник прохождения ")}{i}</a></p>')
-        if verified.get('quality')=='preliminary':out.append(paragraph('Предварительные сведения, не проверены полностью.' if not english() else 'Preliminary information; not fully verified.'))
-        if guide['steps']:out.append(title('Дополнительные условия'))
+        out.append(title('Дополнительные условия'))
     if guide['steps']:
         # Quest objectives are not guaranteed chronological: use bullet conditions, not fake ordered instructions.
         out.append('<ul>')
@@ -94,6 +89,6 @@ def render_guide(guide,verified,project=None,map_names=(),orientations=None,expa
         out.append('</ul>')
         if variants or (expanded and any(s.get('kind')=='shoot' for s in guide['steps'])):
             out.append('<p><a style="color:#dfbd88" href="navigator:prep-variants">'+tr('Свернуть варианты' if expanded else 'Показать все варианты')+'</a></p>')
-    elif not verified:out.append(paragraph('Условия не указаны. Открой описание задания на вики.'))
-    if guide.get('coverage')!='curated':out.append('<p><a style="color:#dfbd88" href="https://tarkov.dev/api/">'+tr('Условия задания: Tarkov.dev')+'</a></p>')
+    else:out.append(paragraph('Условия не указаны. Открой описание задания на вики.'))
+    out.append('<p><a style="color:#dfbd88" href="https://tarkov.dev/api/">'+tr('Условия задания: Tarkov.dev')+'</a></p>')
     return '<html><body style="color:#e3e8e3;font-size:13px">'+''.join(out)+'</body></html>'

@@ -27,8 +27,6 @@ class QuestStore(QObject):
                 raw=json.loads(self.path.read_text(encoding='utf-8'))
                 if raw.get('version')!=1 or not isinstance(raw.get('statuses'),dict):raise ValueError('Неизвестный формат статусов')
                 self.statuses={k:v for k,v in raw['statuses'].items() if isinstance(k,str) and v in STATUSES and v!='new'}
-                for old,new in self.data.get('curated_aliases',{}).items():
-                    if old in self.statuses:self.statuses.setdefault(new,self.statuses.pop(old))
             except (OSError,ValueError,TypeError) as e:
                 self.load_warning=str(e)
     def status(self,key):return self.statuses.get(key,'new')

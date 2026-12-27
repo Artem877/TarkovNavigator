@@ -46,9 +46,9 @@ class MapView(QGraphicsView):
         if not self.scene_obj.sceneRect().isEmpty():self.fitInView(self.scene_obj.sceneRect(),Qt.KeepAspectRatio)
 
 class RaidWindow(QMainWindow):
-    def __init__(self,parent=None,quest_store=None,stash_provider=None):
+    def __init__(self,parent=None,quest_store=None,stash_provider=None,*,profile_path=None):
         super().__init__(parent);self.quest_store=quest_store;self.stash_provider=stash_provider;self.prep_dialog=None;self.prep_guides=None;self.setWindowTitle(tr('Tarkov Navigator · Карты и план рейда'));self.resize(1450,900);self.setMinimumSize(1050,620);self.setWindowIcon(app_icon())
-        self.mode=quest_store.mode if quest_store is not None else 'regular';self.data=maps_for(self.mode);self.profile=PROFILE if self.mode=='regular' else PROFILE.with_name(progress_name('raid_progress',self.mode))
+        self.mode=quest_store.mode if quest_store is not None else 'regular';self.data=maps_for(self.mode);self.profile=Path(profile_path) if profile_path is not None else (PROFILE if self.mode=='regular' else PROFILE.with_name(progress_name('raid_progress',self.mode)))
         self.m=None;self.route=[];self.checked=set();self.completed=set();self._mapcache={};self._pointcache={};self._walkcache={};self._pathcache={}
         try:self.completed=set(json.loads(self.profile.read_text(encoding='utf-8')).get('completed',[]))
         except (OSError,ValueError):pass
@@ -123,7 +123,10 @@ class RaidWindow(QMainWindow):
     def open_preparation(self):
         if self.quest_store is None:return
         from prep_ui import PreparationDialog
-        if self.prep_dialog is None:self.prep_dialog=PreparationDialog(self)
+        if self.prep_dialog is None:
+            self.prep_dialog=PreparationDialog(self)
+            character=self.property('characterName')
+            if character:self.prep_dialog.setWindowTitle(self.prep_dialog.windowTitle()+' · '+character)
         self.prep_dialog.update_plan(self.preparation_data(),self.stash_provider() if self.stash_provider else None,(self.m['id'],self.side.currentData()))
         self.prep_dialog.show();self.prep_dialog.raise_()
     def closeEvent(self,e):

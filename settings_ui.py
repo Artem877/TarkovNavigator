@@ -121,7 +121,7 @@ class SettingsDialog(QDialog):
             QMessageBox.warning(self,l('Не удалось сохранить','Could not save'),str(e));return
         self.window.apply_preferences()
         from i18n import LANG
-        if new['language']!=LANG or new['game_mode']!=self.window.quest_store.mode:QMessageBox.information(self,l('Перезапуск приложения','Restart required'),l('Перезапусти приложение через «Выход», чтобы применить язык и режим игры.','Exit and restart the app to apply language and game mode.'))
+        if new['language']!=LANG or new['game_mode']!=self.window.main_quest_store.mode:QMessageBox.information(self,l('Перезапуск приложения','Restart required'),l('Перезапусти приложение через «Выход», чтобы применить язык и режим игры.','Exit and restart the app to apply language and game mode.'))
         self.accept()
 
 class AboutDialog(QDialog):

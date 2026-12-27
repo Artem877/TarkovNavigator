@@ -68,7 +68,8 @@ def make_backup(destination,profile):
     """Only local game-helper progress, never screenshots or stash data."""
     profile=Path(profile);destination=Path(destination)
     from catalog_data import MODES,progress_name
-    names=[progress_name(stem,mode) for mode in MODES for stem in ('quest_status','raid_progress')]
+    from untar_profile import QUEST_FILE,RAID_FILE
+    names=[progress_name(stem,mode) for mode in MODES for stem in ('quest_status','raid_progress')]+[QUEST_FILE,RAID_FILE]
     files=[profile/n for n in names if (profile/n).is_file()]
     if not files:return 0
     tmp=destination.with_name(destination.name+'.tmp')

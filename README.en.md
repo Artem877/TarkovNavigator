@@ -19,6 +19,7 @@ A standalone desktop companion for Escape from Tarkov on Windows 11. Version 0.3
 **v0.3.8:** rollback of the experimental v0.3.7 update to the v0.3.6 application and data. Use v0.3.8 to update normally.
 
 ## Features
+- The **UNTAR Control** tab is a separate character with an empty starting profile. It uses the seasonal PvP catalogue (465 quests, snapshot 2026-12-26) but never copies prior seasonal or main progress. Import or mark quests again; chains can differ and some current UNTAR quests may be absent. Raid completion, optional stash snapshot and profile data are isolated.
 - Optional first-run tutorial with eight illustrated steps, skip and replay via Settings → Tutorial.
 - Searchable snapshot of 529 distinct quests across PvP (506), PvE (502) and seasonal PvP (465), with separate progress, conditions and map pins. Select the mode in General settings and restart.
 - Community maps, spawn areas, extracts, manual objective selection and approximate visit-order planning.

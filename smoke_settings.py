@@ -23,6 +23,6 @@ with tempfile.TemporaryDirectory() as d:
         if lang=='en':
             w.open_maps();w.open_tree();app.processEvents()
             assert 'Maps' in w.raid_window.windowTitle()
-            assert w.quest_page.proxy.rowCount()==506
+            assert w.quest_page.proxy.rowCount()==512
         prefs.save({'tray':False});w.close();app.processEvents()
 print('Settings, English UI, and tray fallback OK')

@@ -17,7 +17,7 @@
 
 [Сайт проекта](https://artem877.github.io/TarkovNavigator/) · [Пресс-кит](docs/press/README.md)
 
-![Windows EXE v0.3.6 downloads](https://img.shields.io/github/downloads/Artem877/TarkovNavigator/v0.3.6/TarkovNavigator-Setup-v0.3.6.exe?label=Windows%20EXE%20v0.3.6)
+![Windows EXE v0.3.7 downloads](https://img.shields.io/github/downloads/Artem877/TarkovNavigator/v0.3.7/TarkovNavigator-Setup-v0.3.7.exe?label=Windows%20EXE%20v0.3.7)
 
 </div>
 
@@ -41,7 +41,7 @@
 
 ## Установка на Windows 11 (x64)
 
-1. Откройте [Releases](https://github.com/Artem877/TarkovNavigator/releases) и скачайте `TarkovNavigator-Setup-v0.3.6.exe`.
+1. Откройте [Releases](https://github.com/Artem877/TarkovNavigator/releases) и скачайте `TarkovNavigator-Setup-v0.3.7.exe`.
 2. Запустите установщик, выберите при необходимости ярлык на рабочем столе. Python отдельно устанавливать не нужно.
 3. Запускайте Navigator из меню «Пуск». Установка выполняется для текущего пользователя, права администратора не нужны.
 

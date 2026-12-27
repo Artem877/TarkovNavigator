@@ -13,6 +13,10 @@ Map coordinate binding and landmark metadata are from [the-hideout/tarkov-dev](h
 
 Quest names, coordinates and structured facts are from [Tarkov.dev API](https://tarkov.dev/api/) / https://json.tarkov.dev/endpoints (regular/PvP, PvE and pvp-season task snapshots, 2026-12-26; shared map backgrounds unchanged). Tarkov.dev describes its API as freely available for development. The API aggregates information from several sources; the API implementation license is not automatically a license for every underlying third-party asset. Retain source credits. Written quest summaries cite their source links; objective fields are transformed into factual summaries rather than bundled narrative dialogue. No extracted game images or recordings are bundled. The original interface screenshots in `docs/screenshots/` (also bundled as tutorial examples) and promotional compositions in `docs/press/` demonstrate the app and include map artwork; those map-derived elements retain CC BY-NC-SA 4.0 and upstream credits. Promotional images containing map artwork are shared under CC BY-NC-SA 4.0, with map attribution and noncommercial restriction. Original icon/UI assets in `assets/` were created for Navigator, separate from the MIT program-code grant.
 
+## Patch 1.4.0.0 supplement (2026-12-27)
+
+Original factual summaries with source URLs are listed in [SEASON_2.md](SEASON_2.md). No game screenshots, third-party guide images or new map artwork are bundled. Users may attach their own or authorized screenshots privately; files remain in the local profile and are not uploaded or distributed. Existing community maps retain their original attribution and conditions.
+
 ## Dependencies
 PySide6 / Qt: LGPLv3/GPLv3/commercial licensing as specified by Qt. Installed from PyPI in source mode. The Windows installer distributes shared libraries and notices separately; see packaging/BINARY_LICENSES.md and the installed licenses directory. See https://doc.qt.io/qtforpython-6/ and https://www.qt.io/licensing/open-source-lgpl-obligations. Python is obtained separately from python.org. Windows OCR uses the operating system's OCR capability.
 

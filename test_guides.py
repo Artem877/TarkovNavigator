@@ -6,8 +6,8 @@ from pathlib import Path
 class Guides(unittest.TestCase):
     def setUp(self):self.s=GuideStore()
     def test_coverage(self):
-        self.assertEqual(len(self.s.guides),506)
-        self.assertEqual(len(self.s.verified),10)
+        self.assertEqual(len(self.s.guides),512)
+        self.assertEqual(len(self.s.verified),17)
         self.assertTrue(set(self.s.verified)<=set(self.s.guides))
     def test_nested_stash(self):
         g=self.s.get('5a68663e86f774501078f78a')

@@ -1,3 +1,10 @@
+# v0.3.7 beta — patch 1.4.0.0 support
+- Temporary UNTAR Control overview, date countdown, rules and document types by map.
+- Curated offline quest supplement: The Guiding Hand (all modes) and early UNTAR tasks (seasonal only); pending steps explicitly marked.
+- Approximate quest areas and private document pins; End of the Line listed without invented geometry.
+- Local user screenshot gallery and sourced landmark references across quest cards.
+
+
 # v0.3.6 beta
 
 - Three separate offline quest modes: 506 PvP, 502 PvE, 465 seasonal PvP; 529 distinct quest IDs in total.

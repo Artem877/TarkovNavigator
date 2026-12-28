@@ -1,3 +1,9 @@
+# v0.3.9 beta — UNTAR character tab
+
+- Separate blue-themed UNTAR Control character with its own local quest and raid files, independent import, cards, and optional stash snapshot. No automatic transfer of main or pre-existing seasonal progress.
+- Existing seasonal PvP data as a clearly labelled snapshot; known early quest levels first, with quest instructions before map previews.
+- Backup includes both new progress files; main modes and existing saved files are unchanged.
+
 # v0.3.8 beta — rollback
 
 - Restore the v0.3.6 application, UI, and 529-quest catalogues. Withdraw the experimental UNTAR Control addition from v0.3.7.

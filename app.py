@@ -9,6 +9,7 @@ from theme import STYLE,app_icon,palette,scaled_style
 from quest_model import QuestStore
 from settings_model import Preferences,WindowsStartup,VERSION
 from settings_ui import SettingsDialog,AboutDialog
+import untar_profile as untar
 
 class Window(QMainWindow):
     def __init__(self,quest_store=None,prefs=None,startup=None):
@@ -17,12 +18,25 @@ class Window(QMainWindow):
         self.quest_store=quest_store if quest_store is not None else QuestStore(mode=self.prefs["game_mode"]);self.startup=startup or WindowsStartup();self.tray=None;self.force_exit=False;self._tray_hidden=False;self._hidden_windows=[];self._pending_start_view=False
         self.snapshot=None;self.snapshot_path=None;self.raid_window=None;self.tree_window=None;self.shortcuts=[]
         from quest_ui import QuestPage
-        self.quest_page=QuestPage(self.quest_store,self,lambda:self.snapshot)
-        self.setCentralWidget(self.quest_page)
-        self.quest_page.show_map.connect(self.open_quest_map)
-        self.quest_page.show_maps.connect(self.open_maps)
-        self.quest_page.show_tree.connect(self.open_tree)
-        self.quest_page.import_active.connect(self.open_import)
+        self.main_quest_store=self.quest_store
+        self.untar_store=QuestStore(untar.quest_path(self.profile),untar.MODE)
+        self._profile_index=0;self._snapshots=[(None,None),(None,None)]
+        self.profile_tabs=QTabWidget(self);self.profile_tabs.setObjectName('characterTabs')
+        self.quest_page=QuestPage(self.main_quest_store,self.profile_tabs,lambda:self._snapshot_for(0))
+        untar_widget,self.untar_page=untar.create_page(self.untar_store,self.profile_tabs,lambda:self._snapshot_for(1))
+        self.main_quest_page=self.quest_page
+        self._character_pages=(self.main_quest_page,self.untar_page)
+        self.profile_tabs.addTab(self.main_quest_page,'Main character' if english() else 'Основной персонаж')
+        self.profile_tabs.addTab(untar_widget,untar.NAME)
+        self.profile_tabs.setTabToolTip(1,'Independent seasonal character' if english() else 'Отдельный сезонный персонаж')
+        self.profile_tabs.tabBar().setStyleSheet('QTabBar::tab:last {color:#94caff;} QTabBar::tab:last:selected {background:#244865;color:#dcefff;border-bottom-color:#94caff;} QTabBar::tab:last:hover {background:#2c4e6d;}')
+        self.setCentralWidget(self.profile_tabs)
+        for page in self._character_pages:
+            # Never dispatch a hidden character's signals to the active one.
+            page.show_map.connect(lambda m,k,p=page:self.open_quest_map(m,k) if self.quest_page is p else None)
+            page.show_maps.connect(lambda p=page:self.open_maps() if self.quest_page is p else None)
+            page.show_tree.connect(lambda k,p=page:self.open_tree(k) if self.quest_page is p else None)
+            page.import_active.connect(lambda p=page:self.open_import() if self.quest_page is p else None)
         menu=self.menuBar().addMenu(tr('Данные схрона'))
         menu.addAction(tr('Подключить сохранённый JSON (необязательно)'),self.choose_snapshot)
         self.reload_action=menu.addAction(tr('Обновить из файла'),self.reload_snapshot);self.reload_action.setEnabled(False)
@@ -39,6 +53,32 @@ class Window(QMainWindow):
             except (ValueError,TypeError):pass
         self.apply_preferences()
         self.updates=None;self.tutorial_dialog=None;self._tutorial_startup=False;self._tutorial_shown_session=False
+        self.profile_tabs.currentChanged.connect(self.switch_character)
+
+    def _snapshot_for(self,index):
+        return self.snapshot if index==self._profile_index else self._snapshots[index][0]
+    def switch_character(self,index):
+        if index not in (0,1) or index==self._profile_index:return
+        self._snapshots[self._profile_index]=(self.snapshot,self.snapshot_path)
+        # An old route, card or preparation window must not act on the new character.
+        for window in (self.raid_window,self.tree_window):
+            if window is not None:window.close();window.deleteLater()
+        self.raid_window=None;self.tree_window=None;self._hidden_windows=[]
+        self._profile_index=index
+        self.quest_page=self._character_pages[index];self.quest_store=self.quest_page.store
+        self.snapshot,self.snapshot_path=self._snapshots[index]
+        connected=self.snapshot is not None
+        self.reload_action.setEnabled(connected);self.disconnect_action.setEnabled(connected)
+        self.quest_page.update_detail()
+        suffix=' · '+untar.NAME if index==1 else ''
+        self.setWindowTitle('Tarkov Navigator · '+VERSION+suffix)
+        self.statusBar().showMessage(('UNTAR Control: independent character, progress is not shared.' if english() else 'UNTAR Control: отдельный персонаж, прогресс не переносится.') if index==1 else tr('Карты и задания работают независимо. Проверка вещей — через необязательный файл схрона.'))
+    def _decorate_untar_window(self,window):
+        if self._profile_index==1:
+            window.setProperty('characterName',untar.NAME)
+            window.setWindowTitle(window.windowTitle()+' · '+untar.NAME)
+            window.setStyleSheet(untar.STYLE)
+        return window
 
     def choose_snapshot(self):
         path,_=QFileDialog.getOpenFileName(self,tr('Сохранённый проект Stash Lab'),'',tr('Проект JSON (*.json)'))
@@ -62,6 +102,8 @@ class Window(QMainWindow):
     def open_import(self):
         from quest_import_ui import ImportDialog
         self.restore_from_tray();dialog=ImportDialog(self,self.quest_store)
+        if self._profile_index==1:
+            self._decorate_untar_window(dialog);dialog.infer.setChecked(False)
         if dialog.exec()==QDialog.Accepted:
             self.quest_page.reset_filters();self.quest_page.status.setCurrentIndex(self.quest_page.status.findData('active'))
             self.statusBar().showMessage((f'Added active: {dialog.added}; completed prerequisites: {dialog.completed}' if english() else f'Активных добавлено: {dialog.added}; завершено по цепочкам: {dialog.completed}'),8000)
@@ -73,7 +115,11 @@ class Window(QMainWindow):
     def open_tree(self,key=''):
         from quest_tree_ui import QuestTreeDialog
         if self.tree_window is None:
-            self.tree_window=QuestTreeDialog(self.quest_store,self,self.quest_page.guides,self.quest_page.mini.maps,lambda:self.snapshot,self.quest_page.mini.cache);self.tree_window.open_card.connect(self.open_card);self.tree_window.show_map.connect(self.open_quest_map)
+            index=self._profile_index
+            tree=QuestTreeDialog(self.quest_store,self,self.quest_page.guides,self.quest_page.mini.maps,lambda:self._snapshot_for(index),self.quest_page.mini.cache);self.tree_window=tree
+            tree.open_card.connect(lambda k:self.open_card(k) if self.tree_window is tree else None)
+            tree.show_map.connect(lambda m,k:self.open_quest_map(m,k) if self.tree_window is tree else None)
+            self._decorate_untar_window(self.tree_window)
         key=key or self.quest_page.current_id or next(iter(self.quest_store.by_id))
         self.tree_window.setWindowOpacity(self.prefs['opacity']/100);self.tree_window.set_focus(key);self.tree_window.show();self.tree_window.raise_()
     def open_card(self,key):
@@ -82,7 +128,10 @@ class Window(QMainWindow):
         self.open_maps();self.raid_window.focus_quest(map_id,quest_id)
     def open_maps(self):
         from map_ui import RaidWindow
-        if self.raid_window is None:self.raid_window=RaidWindow(self,self.quest_store,lambda:self.snapshot)
+        if self.raid_window is None:
+            index=self._profile_index
+            self.raid_window=RaidWindow(self,self.quest_store,lambda:self._snapshot_for(index),profile_path=untar.raid_path(self.profile) if index==1 else None)
+            self._decorate_untar_window(self.raid_window)
         self.raid_window.setWindowOpacity(self.prefs['opacity']/100);self.raid_window.show();self.raid_window.raise_();self.raid_window.activateWindow()
     def open_settings(self):
         self.restore_from_tray()
@@ -122,7 +171,7 @@ class Window(QMainWindow):
     def apply_preferences(self):
         self.setWindowOpacity(self.prefs['opacity']/100)
         QApplication.instance().setStyleSheet(scaled_style(self.prefs['scale']))
-        self.quest_page.table.verticalHeader().setDefaultSectionSize(round(34*self.prefs['scale']/100))
+        for page in self._character_pages:page.table.verticalHeader().setDefaultSectionSize(round(34*self.prefs['scale']/100))
         for w in self.child_windows():
             if hasattr(w,'apply_window_preferences'):w.apply_window_preferences(self.prefs)
             else:w.setWindowOpacity(self.prefs['opacity']/100)

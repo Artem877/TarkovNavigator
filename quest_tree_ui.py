@@ -118,6 +118,8 @@ class QuestTreeDialog(QDialog):
                 self.maps={m['id']:m for m in maps_for(self.store.mode)['maps']}
             if self.mini_cache is None:self.mini_cache={}
             card=QuestCardDialog(key,self.store,self.guides,self.maps,self.stash_provider,self,self.mini_cache)
+            character=self.property('characterName')
+            if character:card.setWindowTitle(card.windowTitle()+' · '+character)
             owner=self.parent()
             if owner and hasattr(owner,'prefs'):card.apply_window_preferences(owner.prefs)
             self.cards[key]=card

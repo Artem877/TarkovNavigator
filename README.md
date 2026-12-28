@@ -17,7 +17,7 @@
 
 [Сайт проекта](https://artem877.github.io/TarkovNavigator/) · [Пресс-кит](docs/press/README.md)
 
-![Windows EXE v0.3.8 downloads](https://img.shields.io/github/downloads/Artem877/TarkovNavigator/v0.3.8/TarkovNavigator-Setup-v0.3.8.exe?label=Windows%20EXE%20v0.3.8)
+![Windows EXE v0.3.9 downloads](https://img.shields.io/github/downloads/Artem877/TarkovNavigator/v0.3.9/TarkovNavigator-Setup-v0.3.9.exe?label=Windows%20EXE%20v0.3.9)
 
 </div>
 
@@ -25,7 +25,7 @@
 
 > Неофициальный, бесплатный некоммерческий проект. Не связан с Battlestate Games. Не взаимодействует с процессом игры.
 
-**v0.3.8:** откат экспериментального обновления v0.3.7; восстановлено содержимое v0.3.6. Используйте v0.3.8 для штатного обновления.
+**v0.3.9:** отдельный персонаж UNTAR Control с независимым прогрессом и сезонным каталогом.
 
 ## Что умеет
 
@@ -41,7 +41,7 @@
 
 ## Установка на Windows 11 (x64)
 
-1. Откройте [Releases](https://github.com/Artem877/TarkovNavigator/releases) и скачайте `TarkovNavigator-Setup-v0.3.8.exe`.
+1. Откройте [Releases](https://github.com/Artem877/TarkovNavigator/releases) и скачайте `TarkovNavigator-Setup-v0.3.9.exe`.
 2. Запустите установщик, выберите при необходимости ярлык на рабочем столе. Python отдельно устанавливать не нужно.
 3. Запускайте Navigator из меню «Пуск». Установка выполняется для текущего пользователя, права администратора не нужны.
 

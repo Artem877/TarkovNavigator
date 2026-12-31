@@ -1,12 +1,15 @@
 """Local user screenshots and attributed, directly linked online previews."""
-import hashlib,html,re
+import hashlib,html,time
+from datetime import datetime,timezone
+from email.utils import parsedate_to_datetime
 from collections import OrderedDict
 from uuid import uuid4
-from PySide6.QtCore import Qt,QSize,QUrl,QBuffer,QIODevice,QByteArray,QTimer
+from PySide6.QtCore import Qt,QSize,QUrl,QBuffer,QIODevice,QByteArray,QTimer,Signal
 from PySide6.QtGui import QImageReader,QPixmap,QDesktopServices,QImage,QTextDocument,QPainter,QColor
 from PySide6.QtNetwork import QNetworkAccessManager,QNetworkRequest,QNetworkReply
 from PySide6.QtWidgets import *
 from i18n import english
+from landmark_source import parse_gallery,valid_page,valid_photo,MAX_PAGE,MAX_IMAGES
 
 def bi(ru,en):return en if english() else ru
 def folder(store,q):
@@ -23,17 +26,14 @@ MAX_BYTES=5*1024*1024
 PREVIEW_SIZE=QSize(360,220)
 
 def online_photos(verified):
-    result=[]
-    for item in (verified or {}).get('online_photos',[]):
-        url=QUrl(item.get('url',''));page=QUrl(item.get('page',''))
-        if (url.scheme()=='https' and url.host()=='asistarkov.com' and url.port()==-1
-            and not url.userInfo() and not url.hasQuery() and not url.hasFragment()
-            and re.fullmatch(r'/gorsel/b/[0-9a-f]/[0-9a-f]{2}/[A-Za-z0-9_().-]+\.webp',url.path())
-            and page.scheme()=='https' and page.host()=='asistarkov.com' and page.port()==-1
-            and not page.userInfo() and not page.hasQuery() and not page.hasFragment()
-            and re.fullmatch(r'/en/quest/[a-z0-9-]+/',page.path())):
-            result.append(item)
-    return result[:6]
+    return [item for item in (verified or {}).get('online_photos',[]) if valid_photo(item)][:MAX_IMAGES]
+
+def combined_photos(verified,extra=()):
+    result=online_photos(verified);seen={item['url'] for item in result}
+    for item in extra:
+        if valid_photo(item) and item['url'] not in seen:
+            result.append(item);seen.add(item['url'])
+    return result[:MAX_IMAGES]
 
 def photo_placeholder(message):
     image=QImage(PREVIEW_SIZE,QImage.Format_RGB32);image.fill(QColor('#253741'))
@@ -51,9 +51,13 @@ def decode_online_image(data):
 
 class PhotoBrowser(QTextBrowser):
     """Use Qt's asynchronous network stack, not a web page or blocking download."""
+    gallery_changed=Signal()
+    _cooldown_until=0.0
     def __init__(self,parent=None):
         super().__init__(parent)
         self.online_enabled=True;self._allowed=set();self._cache=OrderedDict();self._pending={};self._manager=None;self._markup="";self._refresh_pending=False
+        self._source=None;self._gallery_cache=OrderedDict();self._gallery_reply=None
+        self._gallery_timer=QTimer(self);self._gallery_timer.setSingleShot(True);self._gallery_timer.timeout.connect(self._start_gallery)
     def setHtml(self,markup):
         self._markup=markup
         super().setHtml(markup)
@@ -66,14 +70,88 @@ class PhotoBrowser(QTextBrowser):
         scroll=self.verticalScrollBar().value()
         super().setHtml(self._markup)
         self.verticalScrollBar().setValue(scroll)
-    def set_online_sources(self,verified):
-        self._allowed={QUrl(item['url']).toString() for item in online_photos(verified)} if self.online_enabled else set()
+    def _select_source(self,source):
+        selected=(source['id'],source['page']) if self.online_enabled and source and valid_page(source.get('page')) else None
+        if selected==self._source:return
+        self._gallery_timer.stop();self._source=selected
+        if self._gallery_reply:
+            reply=self._gallery_reply;self._gallery_reply=None;reply.abort()
+        if selected:
+            if selected in self._gallery_cache:
+                # Failed requests are retried only after the user deliberately revisits.
+                if self._gallery_cache[selected] is None:del self._gallery_cache[selected]
+                else:self._gallery_cache.move_to_end(selected);return
+            self._gallery_timer.start(450)
+    def _gallery_data(self):
+        if self._source is None:return [],'none'
+        if self._source not in self._gallery_cache:return [],'loading'
+        data=self._gallery_cache[self._source]
+        if data is None:return [],'failed'
+        return data,'ready' if data else 'empty'
+    def photo_html(self,store,q,verified,source):
+        self.set_online_sources(verified,source)
+        extra,state=self._gallery_data()
+        return section_html(store,q,verified,self.online_enabled,extra,source,state)
+    def set_online_sources(self,verified,source=None):
+        self._select_source(source)
+        extra,_=self._gallery_data()
+        self._allowed={QUrl(item.get('preview',item['url'])).toString() for item in combined_photos(verified,extra)} if self.online_enabled else set()
         for url,reply in list(self._pending.items()):
             if url not in self._allowed:
                 self._pending.pop(url,None);reply.abort()
-        # Retry failed images when revisiting a different card or toggling photos.
         for url,image in list(self._cache.items()):
             if image.isNull() and url not in self._allowed:self._cache.pop(url,None)
+    def _request(self,url,limit):
+        # Respect the host's HTTP 429; do not retry automatically or use alternate hosts.
+        if time.monotonic()<PhotoBrowser._cooldown_until:return None
+        if self._manager is None:self._manager=QNetworkAccessManager(self)
+        req=QNetworkRequest(QUrl(url))
+        req.setAttribute(QNetworkRequest.RedirectPolicyAttribute,QNetworkRequest.ManualRedirectPolicy)
+        req.setAttribute(QNetworkRequest.CookieLoadControlAttribute,QNetworkRequest.Manual)
+        req.setAttribute(QNetworkRequest.CookieSaveControlAttribute,QNetworkRequest.Manual)
+        req.setAttribute(QNetworkRequest.AuthenticationReuseAttribute,QNetworkRequest.Manual)
+        req.setTransferTimeout(8000)
+        reply=self._manager.get(req)
+        def check_size():
+            if reply.bytesAvailable()>limit:reply.abort()
+        reply.readyRead.connect(check_size);QTimer.singleShot(12000,reply,reply.abort)
+        return reply
+    def _response(self,reply,limit):
+        status=reply.attribute(QNetworkRequest.HttpStatusCodeAttribute)
+        if status==429:
+            delay=60
+            try:
+                header=bytes(reply.rawHeader(b'Retry-After')).decode('ascii')
+                if header.isdigit():delay=max(delay,int(header))
+                elif header:delay=max(delay,(parsedate_to_datetime(header)-datetime.now(timezone.utc)).total_seconds())
+            except (ValueError,TypeError,OverflowError):pass
+            PhotoBrowser._cooldown_until=max(PhotoBrowser._cooldown_until,time.monotonic()+delay)
+        return reply.readAll() if reply.error()==QNetworkReply.NoError and status==200 and reply.bytesAvailable()<=limit else QByteArray()
+    def showEvent(self,event):
+        super().showEvent(event)
+        if self._source and self._source not in self._gallery_cache and not self._gallery_reply:self._gallery_timer.start(450)
+    def hideEvent(self,event):
+        self._gallery_timer.stop()
+        if self._gallery_reply:
+            reply=self._gallery_reply;self._gallery_reply=None;reply.abort()
+        super().hideEvent(event)
+    def _start_gallery(self):
+        if not self.isVisible():return
+        key=self._source
+        if not key or key in self._gallery_cache or self._gallery_reply:return
+        reply=self._request(key[1],MAX_PAGE)
+        if reply is None:self._store_gallery(key,None);return
+        self._gallery_reply=reply
+        reply.finished.connect(lambda:self._finish_gallery(key,reply))
+    def _finish_gallery(self,key,reply):
+        if self._gallery_reply is not reply:reply.deleteLater();return
+        self._gallery_reply=None;data=self._response(reply,MAX_PAGE);reply.deleteLater()
+        self._store_gallery(key,parse_gallery(bytes(data),key[0],key[1]) if data else None)
+    def _store_gallery(self,key,data):
+        if key!=self._source:return
+        self._gallery_cache[key]=data;self._gallery_cache.move_to_end(key)
+        while len(self._gallery_cache)>32:self._gallery_cache.popitem(last=False)
+        self.gallery_changed.emit()
     def loadResource(self,kind,url):
         if kind!=QTextDocument.ImageResource or url.scheme() not in ('https','http'):
             return super().loadResource(kind,url)
@@ -82,28 +160,22 @@ class PhotoBrowser(QTextBrowser):
         if key in self._cache:
             self._cache.move_to_end(key);image=self._cache[key]
             return image if not image.isNull() else photo_placeholder(bi('Фото недоступно · открой источник','Image unavailable · open source'))
-        if key not in self._pending:self._begin(key)
+        if key not in self._pending:
+            if time.monotonic()<PhotoBrowser._cooldown_until:
+                self._cache[key]=QImage()
+                return photo_placeholder(bi("Фото временно недоступно · открой источник","Image temporarily unavailable · open source"))
+            self._begin(key)
         return photo_placeholder(bi('Загрузка фото…','Loading image…'))
     def _begin(self,key):
-        if self._manager is None:self._manager=QNetworkAccessManager(self)
-        req=QNetworkRequest(QUrl(key))
-        req.setAttribute(QNetworkRequest.RedirectPolicyAttribute,QNetworkRequest.ManualRedirectPolicy)
-        req.setAttribute(QNetworkRequest.CookieLoadControlAttribute,QNetworkRequest.Manual)
-        req.setAttribute(QNetworkRequest.CookieSaveControlAttribute,QNetworkRequest.Manual)
-        req.setAttribute(QNetworkRequest.AuthenticationReuseAttribute,QNetworkRequest.Manual)
-        req.setTransferTimeout(8000)
-        reply=self._manager.get(req);self._pending[key]=reply
-        def check_size():
-            if reply.bytesAvailable()>MAX_BYTES:reply.abort()
-        reply.readyRead.connect(check_size)
-        QTimer.singleShot(12000,reply,reply.abort)
+        reply=self._request(key,MAX_BYTES)
+        if reply is None:
+            QTimer.singleShot(0,self,lambda:self._install(key,QImage()));return
+        self._pending[key]=reply
         reply.finished.connect(lambda:self._finish(key,reply))
     def _finish(self,key,reply):
         if self._pending.get(key) is not reply:reply.deleteLater();return
-        self._pending.pop(key,None)
-        data=reply.readAll() if reply.bytesAvailable()<=MAX_BYTES else QByteArray()
-        ok=(reply.error()==QNetworkReply.NoError and reply.attribute(QNetworkRequest.HttpStatusCodeAttribute)==200)
-        image=decode_online_image(data) if ok else QImage()
+        self._pending.pop(key,None);data=self._response(reply,MAX_BYTES)
+        image=decode_online_image(data) if data else QImage()
         reply.deleteLater();self._install(key,image)
     def _install(self,key,image):
         if key not in self._allowed:return
@@ -172,19 +244,26 @@ class PhotoDialog(QDialog):
         try:self.paths[i].unlink();self.paths[i].with_suffix('.txt').unlink(missing_ok=True);self.reload()
         except OSError as exc:QMessageBox.warning(self,'Error',str(exc))
 
-def section_html(store,q,verified=None,online_enabled=True):
+def section_html(store,q,verified=None,online_enabled=True,extra=(),source=None,state="none"):
     """Inline online previews with source attribution, plus local attachments."""
     body=[f'<h3 style="color:#e5b775">{bi("Фото ориентиров","Landmark screenshots")}</h3>']
     paths=photos(store,q)
-    online=online_photos(verified)
-    if online:
+    online=combined_photos(verified,extra)
+    source_page=source.get("page","") if source else ""
+    if online or valid_page(source_page):
         toggle=bi('Скрыть онлайн-фото','Hide online photos') if online_enabled else bi('Показать онлайн-фото','Show online photos')
         body.append(f'<p><a style="color:#dfbd88" href="navigator:online-photos">{toggle}</a></p>')
         if online_enabled:
             for item in online:
                 name=html.escape(item.get('title_en',item['title']) if english() else item['title'])
                 url=html.escape(item['url'],quote=True)
-                body.append(f'<p><b>{name}</b><br><a href="{url}"><img width="360" src="{url}"></a></p>')
+                preview=html.escape(item.get("preview",item["url"]),quote=True)
+                body.append(f'<p><b>{name}</b><br><a href="{url}"><img width="360" src="{preview}"></a></p>')
+            if valid_page(source_page):
+                if state=='loading':body.append(f'<p style="color:#a5b5ad">{bi("Загрузка галереи ориентиров…","Loading landmark gallery…")}</p>')
+                elif state=='failed':body.append(f'<p style="color:#a5b5ad">{bi("Галерея не загрузилась или не прошла проверку. Открой источник; попробовать снова можно при повторном выборе задания.","Gallery unavailable or could not be verified. Open the source; revisit the quest to try again.")}</p>')
+                elif state=='empty' and not online:body.append(f'<p style="color:#a5b5ad">{bi("В источнике пока нет фотографий.","The source has no pictures yet.")}</p>')
+                body.append(f'<p><a style="color:#dfbd88" href="{html.escape(source_page,quote=True)}">{bi("Открыть галерею в источнике","Open source gallery")}</a></p>')
             for source in sorted({item['page'] for item in online}):
                 body.append(f'<p style="color:#a5b5ad">{bi("Источник фото:","Image source:")} <a style="color:#dfbd88" href="{html.escape(source,quote=True)}">Asistarkov / Escape from Tarkov Wiki</a> · <a style="color:#dfbd88" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA</a> · Battlestate Games. {bi("Нажми на фото для увеличения. Интернет необходим.","Click an image to enlarge. Internet required.")}</p>')
     elif not paths:

@@ -1,3 +1,9 @@
+# v0.3.11 beta — inline landmark previews
+
+- Show 18 attributed, directly linked screenshots in six early quest guides, including Operation Aquarius room 206, in the catalog and separate quest cards. Local attachments remain unchanged.
+- Load selected quest images asynchronously, with bounded memory, timeout and offline fallback; images can be hidden and opened at full size in the source browser. No game image files are redistributed.
+- Quest conditions, catalogues, progress, profiles and maps remain unchanged.
+
 # v0.3.10 beta — quest guides and landmarks
 
 - Restore the landmark gallery in quest cards and pop-out cards, with local screenshot attachments, captions and previews; links to illustrated sources.

@@ -160,7 +160,7 @@
       "Если собираешь их в рейде, выйди со статусом, сохраняющим отметку «найдено в рейде».",
       "Передай Терапевту три подходящих предмета."
     ],
-    "note": "Список допустимых вариантов берётся из снимка API, ниже.",
+    "note": "Допустимые варианты — ниже.",
     "photos": [
       {
         "title": "Медпункт на Эпицентре",
@@ -487,8 +487,8 @@
       }
     ],
     "guide_signature": "2f5e24e7cea016eebc30e4844cfd17a247d2aeee7750b908ab361b1045dead19",
-    "note": "В актуальном прохождении закладка находится в комнате 303. Снимок API по-прежнему содержит ключ от времянки трейлерного парка; это расхождение источников, уточни условия в игре.",
-    "note_en": "Current walkthroughs put the planting location in room 303. The API still lists a trailer park cabin key; check the in-game objective before bringing it."
+    "note": "В актуальном прохождении закладка находится в комнате 303. В базе по-прежнему указан ключ от времянки трейлерного парка; это расхождение источников, уточни условия в игре.",
+    "note_en": "Current walkthroughs put the planting location in room 303. The stored quest data still lists a trailer park cabin key; check the in-game objective before bringing it."
   },
   "5967530a86f77462ba22226b": {
     "sources": [

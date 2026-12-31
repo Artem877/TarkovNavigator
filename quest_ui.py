@@ -3,7 +3,7 @@ from PySide6.QtCore import Qt,QAbstractTableModel,QModelIndex,QSortFilterProxyMo
 from PySide6.QtGui import QColor,QDesktopServices
 from PySide6.QtWidgets import *
 from quest_model import STATUSES,norm,matches
-from quest_photos import PhotoDialog,section_html
+from quest_photos import PhotoDialog,PhotoBrowser,section_html
 from guide_model import GuideStore,render_guide
 from catalog_data import MODES,maps_for
 from mini_map import QuestMiniMap
@@ -97,7 +97,7 @@ class QuestPage(QWidget):
         self.mini_info=label('','muted');right.addWidget(self.mini_info)
         self.map_btn=button(tr('Показать на полной карте'),self.open_map,True);right.addWidget(self.map_btn)
         self.coverage=label('','muted');right.addWidget(self.coverage)
-        self.objectives=QTextBrowser();self.objectives.setOpenExternalLinks(False);self.objectives.setOpenLinks(False);self.objectives.anchorClicked.connect(self.guide_link);self.objectives.setMinimumHeight(160);right.addWidget(self.objectives,1)
+        self.objectives=PhotoBrowser();self.objectives.setOpenExternalLinks(False);self.objectives.setOpenLinks(False);self.objectives.anchorClicked.connect(self.guide_link);self.objectives.setMinimumHeight(160);right.addWidget(self.objectives,1)
         if known_levels_first:
             # In the UNTAR profile, show instructions before the optional map preview.
             right.removeWidget(self.coverage);right.removeWidget(self.objectives)
@@ -148,6 +148,7 @@ class QuestPage(QWidget):
         for k,b in self.state_buttons.items():b.setEnabled(bool(q) and self.store.status(q['id'])!=k)
         self.map_btn.setEnabled(bool(q and q['geo']));self.wiki_btn.setEnabled(bool(q and q['url']))
         if not q:
+            self.objectives.set_online_sources(None)
             self.name.setText(tr('Нет выбранного задания'));self.english.clear();self.info.clear();self.reqs.clear();self.coverage.clear();self.map_combo.blockSignals(False);self.update_mini();return
         self.name.setText(quest_name(q));self.english.setText(secondary_name(q))
         scope=', '.join(map_name(self.store.data['maps'][m]) for m in q['maps']) if q['maps'] else tr('Арена' if q.get('arena') else 'Любая локация')
@@ -176,10 +177,13 @@ class QuestPage(QWidget):
             if not m:continue
             places=landmarks([p for p in m['quests'] if p['task']==q['id']])
             if places:orientations[m['name']]=places
-        self.objectives.setHtml(render_guide(self.guides.get(q['id']),self.guides.verified.get(q['id']),self.stash_provider() if self.stash_provider else None,set(self.store.data['maps'].values()),orientations,self.expanded_variants,section_html(self.store,q,self.guides.verified.get(q['id']))))
+        self.objectives.set_online_sources(self.guides.verified.get(q['id']))
+        self.objectives.setHtml(render_guide(self.guides.get(q['id']),self.guides.verified.get(q['id']),self.stash_provider() if self.stash_provider else None,set(self.store.data['maps'].values()),orientations,self.expanded_variants,section_html(self.store,q,self.guides.verified.get(q['id']),self.objectives.online_enabled)))
     def guide_link(self,url):
         if url.toString()=='navigator:prep-variants':
             self.expanded_variants=not self.expanded_variants;self.render_current_guide()
+        elif url.toString()=='navigator:online-photos':
+            self.objectives.online_enabled=not self.objectives.online_enabled;self.render_current_guide()
         elif url.toString()=='navigator:photos':
             q=self.current()
             if q:

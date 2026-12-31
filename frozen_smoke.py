@@ -31,6 +31,21 @@ def run():
         from PySide6.QtGui import QImageReader
         formats={bytes(x).decode() for x in QImageReader.supportedImageFormats()}
         assert {'png','jpeg','webp'}.issubset(formats),formats
+        # Verify the packaged online-image stack without external network access.
+        from PySide6.QtNetwork import QSslSocket
+        from PySide6.QtCore import QBuffer,QIODevice,QUrl
+        from PySide6.QtGui import QImage,QTextDocument
+        from quest_photos import PhotoBrowser,online_photos,decode_online_image
+        from guide_model import GuideStore
+        if sys.platform=='win32':assert QSslSocket.supportsSsl(),QSslSocket.availableBackends()
+        entry=GuideStore().verified['59689fbd86f7740d137ebfc4'];sources=online_photos(entry);assert len(sources)==3
+        fixture=QImage(360,220,QImage.Format_RGB32);fixture.fill(0xff35b378)
+        buf=QBuffer();buf.open(QIODevice.WriteOnly);assert fixture.save(buf,'WEBP')
+        preview=decode_online_image(buf.data());assert not preview.isNull()
+        browser=PhotoBrowser();browser.set_online_sources(entry);url=sources[0]['url'];browser._install(url,preview)
+        browser.setHtml(f'<img width="360" src="{url}">');browser.show();app.processEvents()
+        loaded=browser.document().resource(QTextDocument.ImageResource,QUrl(url));assert not loaded.isNull() and loaded.pixelColor(0,0)==preview.pixelColor(0,0)
+        browser.close()
         if getattr(sys,'frozen',False):
             assert (Path(sys.executable).parent/'LEGAL.md').is_file()
             assert (Path(sys.executable).parent/'licenses'/'runtime-manifest.json').is_file()

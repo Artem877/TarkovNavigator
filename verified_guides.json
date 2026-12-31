@@ -18,7 +18,33 @@
         "url": "https://tarkov.help/en/quest/rescue-the-mole"
       }
     ],
-    "guide_signature": "edd0ad7a507fd1bdd692783dd02de902ef19921a0ca25f4a7f3ee4d3a5063802"
+    "guide_signature": "edd0ad7a507fd1bdd692783dd02de902ef19921a0ca25f4a7f3ee4d3a5063802",
+    "online_photos": [
+      {
+        "title": "Здание TerraGroup на Эпицентре",
+        "title_en": "TerraGroup building, Ground Zero",
+        "url": "https://asistarkov.com/gorsel/b/a/a8/Ground_Zero_TerraGroup_Building.webp",
+        "page": "https://asistarkov.com/en/quest/saving-the-mole/"
+      },
+      {
+        "title": "Путь через здание",
+        "title_en": "Route through the building",
+        "url": "https://asistarkov.com/gorsel/b/9/98/SavingTheMoleWay.webp",
+        "page": "https://asistarkov.com/en/quest/saving-the-mole/"
+      },
+      {
+        "title": "Дверь кабинета учёного",
+        "title_en": "Scientist’s office door",
+        "url": "https://asistarkov.com/gorsel/b/b/bc/Scientist-27s_Office.webp",
+        "page": "https://asistarkov.com/en/quest/saving-the-mole/"
+      },
+      {
+        "title": "Один из вариантов расположения жёсткого диска",
+        "title_en": "One possible hard drive location",
+        "url": "https://asistarkov.com/gorsel/b/8/86/Saving_the_mole_hard_drive_desk.webp",
+        "page": "https://asistarkov.com/en/quest/saving-the-mole/"
+      }
+    ]
   },
   "5936da9e86f7742d65037edf": {
     "sources": [
@@ -39,7 +65,33 @@
         "url": "https://tarkov.help/en/quest/background-check"
       }
     ],
-    "guide_signature": "2b6249df1aff58a2e92fd5fcfe170cc9cab1620050fe089b1e3f1be8578f4d3a"
+    "guide_signature": "2b6249df1aff58a2e92fd5fcfe170cc9cab1620050fe089b1e3f1be8578f4d3a",
+    "online_photos": [
+      {
+        "title": "Вход в комнату 205",
+        "title_en": "Room 205 entrance",
+        "url": "https://asistarkov.com/gorsel/b/4/47/DormRoom205Entrance.webp",
+        "page": "https://asistarkov.com/en/quest/background-check/"
+      },
+      {
+        "title": "Куртки в общежитии — ориентир для ключа",
+        "title_en": "Dorm jackets — key landmark",
+        "url": "https://asistarkov.com/gorsel/b/e/e4/Dorms.webp",
+        "page": "https://asistarkov.com/en/quest/background-check/"
+      },
+      {
+        "title": "Дверь кабины бензовоза",
+        "title_en": "Fuel truck cab door",
+        "url": "https://asistarkov.com/gorsel/b/a/a2/Machinery_Key_Door.webp",
+        "page": "https://asistarkov.com/en/quest/background-check/"
+      },
+      {
+        "title": "Часы внутри кабины",
+        "title_en": "Watch inside the cab",
+        "url": "https://asistarkov.com/gorsel/b/8/82/Machinery_key_inside.webp",
+        "page": "https://asistarkov.com/en/quest/background-check/"
+      }
+    ]
   },
   "59674eb386f774539f14813a": {
     "sources": [
@@ -147,7 +199,27 @@
         "url": "https://tarkov.help/en/quest/introduction"
       }
     ],
-    "guide_signature": "744c0cb15dcd4a60205bae26694064aaae50b70592f0d7cf559d765d055eefb3"
+    "guide_signature": "744c0cb15dcd4a60205bae26694064aaae50b70592f0d7cf559d765d055eefb3",
+    "online_photos": [
+      {
+        "title": "Ориентир у самолёта",
+        "title_en": "Landmark near the crashed plane",
+        "url": "https://asistarkov.com/gorsel/b/4/41/The_Location_of_the_Hunting_Camp.webp",
+        "page": "https://asistarkov.com/en/quest/introduction/"
+      },
+      {
+        "title": "Охотничий помост Егеря",
+        "title_en": "Jaeger’s hunting stand",
+        "url": "https://asistarkov.com/gorsel/b/c/c8/JaegersHuntingStand.webp",
+        "page": "https://asistarkov.com/en/quest/introduction/"
+      },
+      {
+        "title": "Письмо под помостом",
+        "title_en": "Message beneath the stand",
+        "url": "https://asistarkov.com/gorsel/b/b/b7/The_message_beneath_the_Hunting_Stand.webp",
+        "page": "https://asistarkov.com/en/quest/introduction/"
+      }
+    ]
   },
   "657315ddab5a49b71f098853": {
     "sources": [
@@ -234,7 +306,27 @@
     ],
     "note": "Воду не нужно забирать именно из комнаты 206. Объект посещения и сдаваемые предметы — разные цели.",
     "note_en": "The visit and the handover are separate objectives; the drinking water does not have to come from room 206.",
-    "guide_signature": "6fc487c81af162769809d7bb8f2668edc81f08b191c6dc26242ea0261073d159"
+    "guide_signature": "6fc487c81af162769809d7bb8f2668edc81f08b191c6dc26242ea0261073d159",
+    "online_photos": [
+      {
+        "title": "Двухэтажное общежитие и комната 206 на карте",
+        "title_en": "Two-story dorm and room 206 on the map",
+        "url": "https://asistarkov.com/gorsel/b/9/92/OP_Aquarius1_Customs.webp",
+        "page": "https://asistarkov.com/en/quest/operation-aquarius/"
+      },
+      {
+        "title": "Дверь комнаты 206",
+        "title_en": "Room 206 entrance",
+        "url": "https://asistarkov.com/gorsel/b/d/de/Rom_206_door.webp",
+        "page": "https://asistarkov.com/en/quest/operation-aquarius/"
+      },
+      {
+        "title": "Запасы воды внутри комнаты",
+        "title_en": "Water supplies inside the room",
+        "url": "https://asistarkov.com/gorsel/b/9/99/Inside-Room-206.webp",
+        "page": "https://asistarkov.com/en/quest/operation-aquarius/"
+      }
+    ]
   },
   "657315e270bb0b8dba00cc48": {
     "sources": [
@@ -488,7 +580,21 @@
     ],
     "guide_signature": "2f5e24e7cea016eebc30e4844cfd17a247d2aeee7750b908ab361b1045dead19",
     "note": "В актуальном прохождении закладка находится в комнате 303. В базе по-прежнему указан ключ от времянки трейлерного парка; это расхождение источников, уточни условия в игре.",
-    "note_en": "Current walkthroughs put the planting location in room 303. The stored quest data still lists a trailer park cabin key; check the in-game objective before bringing it."
+    "note_en": "Current walkthroughs put the planting location in room 303. The stored quest data still lists a trailer park cabin key; check the in-game objective before bringing it.",
+    "online_photos": [
+      {
+        "title": "Места задания на карте Таможни",
+        "title_en": "Quest locations on the Customs map",
+        "url": "https://asistarkov.com/gorsel/b/2/20/GoldenSwagMarkedMap.webp",
+        "page": "https://asistarkov.com/en/quest/golden-swag/"
+      },
+      {
+        "title": "Зажигалка в комнате 303",
+        "title_en": "Lighter in room 303",
+        "url": "https://asistarkov.com/gorsel/b/e/e1/Gilded-Zibbo-Location.webp",
+        "page": "https://asistarkov.com/en/quest/golden-swag/"
+      }
+    ]
   },
   "5967530a86f77462ba22226b": {
     "sources": [
@@ -538,7 +644,21 @@
     ],
     "guide_signature": "0664e40c8b00c3193c26bb3bb5ca816ddd27c311d60be04de49b15e7907e9f83",
     "note": "Посещение автомобиля фельдшера отмечено необязательным.",
-    "note_en": "The paramedic car visit is marked optional."
+    "note_en": "The paramedic car visit is marked optional.",
+    "online_photos": [
+      {
+        "title": "Место задания на Таможне",
+        "title_en": "Quest location on Customs",
+        "url": "https://asistarkov.com/gorsel/b/a/ab/Pharmacist_Customs.webp",
+        "page": "https://asistarkov.com/en/quest/pharmacist/"
+      },
+      {
+        "title": "Кейс внутри комнаты 114",
+        "title_en": "Case inside room 114",
+        "url": "https://asistarkov.com/gorsel/b/7/7a/Carbon_Case_Location.webp",
+        "page": "https://asistarkov.com/en/quest/pharmacist/"
+      }
+    ]
   },
   "596a0e1686f7741ddf17dbee": {
     "sources": [

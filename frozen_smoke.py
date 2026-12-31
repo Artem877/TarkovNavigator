@@ -38,7 +38,8 @@ def run():
         from quest_photos import PhotoBrowser,online_photos,decode_online_image
         from guide_model import GuideStore
         if sys.platform=='win32':assert QSslSocket.supportsSsl(),QSslSocket.availableBackends()
-        entry=GuideStore().verified['59689fbd86f7740d137ebfc4'];sources=online_photos(entry);assert len(sources)==3
+        guide_store=GuideStore();assert len(guide_store.photo_pages)==219 and sum(x['audited_count'] is not None for x in guide_store.photo_pages.values())==196
+        entry=guide_store.verified['59689fbd86f7740d137ebfc4'];sources=online_photos(entry);assert len(sources)==3
         fixture=QImage(360,220,QImage.Format_RGB32);fixture.fill(0xff35b378)
         buf=QBuffer();buf.open(QIODevice.WriteOnly);assert fixture.save(buf,'WEBP')
         preview=decode_online_image(buf.data());assert not preview.isNull()

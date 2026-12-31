@@ -1,4 +1,4 @@
-import json,re,html
+import json,re,html,hashlib
 from i18n import tr,english
 from pathlib import Path
 from quest_model import norm
@@ -6,10 +6,15 @@ from prep_display import card_rows,compact_items,item_condition,KEY,CONSUMABLE
 from guide_display import clean_step
 from catalog_data import catalogue
 BASE=Path(__file__).resolve().parent
+def guide_signature(guide):
+    return hashlib.sha256(json.dumps(guide,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
 class GuideStore:
     def __init__(self,mode="regular"):
         self.guides=catalogue(mode)["guides"]
-        self.verified=json.loads((BASE/"verified_guides.json").read_text(encoding="utf-8")) if mode=="regular" else {}
+        verified=json.loads((BASE/"verified_guides.json").read_text(encoding="utf-8"))
+        # Do not reuse stale instructions after a catalogue refresh or across different mode conditions.
+        self.verified={key:value for key,value in verified.items()
+                       if key in self.guides and value.get("guide_signature")==guide_signature(self.guides[key])}
     def get(self,key):return self.guides.get(key,{'prep':[],'handover':[],'gather':[],'steps':[]})
 def item_locations(project,names):
     """Match literal normalized names, never infer count from stack size or FIR."""
@@ -22,7 +27,7 @@ def item_locations(project,names):
                 path.append(project.name(parent));parent=project.items[parent].parent
             out.append((i.name,' → '.join(['Основной схрон',*reversed(path)])))
     return out
-def render_guide(guide,verified,project=None,map_names=(),orientations=None,expanded=False):
+def render_guide(guide,verified,project=None,map_names=(),orientations=None,expanded=False,photo_section=""):
     e=lambda x:html.escape(tr(x))
     def title(s):return f'<h3 style="color:#e5b775;margin-top:12px;margin-bottom:4px;">{e(s)}</h3>'
     def paragraph(s):return f'<p style="margin:5px 0">{e(s)}</p>'
@@ -61,12 +66,14 @@ def render_guide(guide,verified,project=None,map_names=(),orientations=None,expa
             if found:out.append(paragraph('В виртуальном схроне: '+', '.join(f'{name} — {loc}' for name,loc in found[:8])+'; проверь отметку и количество.'))
     out.append(title('Как выполнить'))
     if verified:
-        if english():out.append(paragraph('Detailed walkthrough (original Russian text):'))
-        out.append('<ol>'+''.join(f'<li>{html.escape(s) if english() else e(s)}</li>' for s in verified['steps'])+'</ol>')
+        if english() and not verified.get('steps_en'):out.append(paragraph('Detailed walkthrough (original Russian text):'))
+        steps=verified.get('steps_en',verified['steps']) if english() else verified['steps']
+        out.append('<ol>'+''.join(f'<li>{html.escape(s)}</li>' for s in steps)+'</ol>')
         if verified.get('note'):
-            note=verified['note'].replace('Проверь требуемый статус эвакуации в текущей версии; в снимке API указаны «Выжил» или «Пробежка».','Допустимые статусы: «Выжил» или «Пробежка»; проверь условия задания в игре.').replace('Список допустимых вариантов берётся из снимка API, ниже.','Допустимые варианты — ниже.')
+            note=(verified.get('note_en') if english() and verified.get('note_en') else verified['note']).replace('Проверь требуемый статус эвакуации в текущей версии; в снимке API указаны «Выжил» или «Пробежка».','Допустимые статусы: «Выжил» или «Пробежка»; проверь условия задания в игре.').replace('Список допустимых вариантов берётся из снимка API, ниже.','Допустимые варианты — ниже.')
             out.append(paragraph(note))
         for i,url in enumerate(verified['sources'],1):out.append(f'<p><a style="color:#dfbd88" href="{html.escape(url,quote=True)}">{tr("Источник прохождения ")}{i}</a></p>')
+        if photo_section:out.append(photo_section)
         out.append(title('Дополнительные условия'))
     if guide['steps']:
         # Quest objectives are not guaranteed chronological: use bullet conditions, not fake ordered instructions.
@@ -90,5 +97,6 @@ def render_guide(guide,verified,project=None,map_names=(),orientations=None,expa
         if variants or (expanded and any(s.get('kind')=='shoot' for s in guide['steps'])):
             out.append('<p><a style="color:#dfbd88" href="navigator:prep-variants">'+tr('Свернуть варианты' if expanded else 'Показать все варианты')+'</a></p>')
     else:out.append(paragraph('Условия не указаны. Открой описание задания на вики.'))
+    if photo_section and not verified:out.append(photo_section)
     out.append('<p><a style="color:#dfbd88" href="https://tarkov.dev/api/">'+tr('Условия задания: Tarkov.dev')+'</a></p>')
     return '<html><body style="color:#e3e8e3;font-size:13px">'+''.join(out)+'</body></html>'

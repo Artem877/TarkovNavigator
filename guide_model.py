@@ -5,6 +5,7 @@ from quest_model import norm
 from prep_display import card_rows,compact_items,item_condition,KEY,CONSUMABLE
 from guide_display import clean_step
 from catalog_data import catalogue
+from landmark_source import page_url
 BASE=Path(__file__).resolve().parent
 def guide_signature(guide):
     return hashlib.sha256(json.dumps(guide,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
@@ -15,6 +16,12 @@ class GuideStore:
         # Do not reuse stale instructions after a catalogue refresh or across different mode conditions.
         self.verified={key:value for key,value in verified.items()
                        if key in self.guides and value.get("guide_signature")==guide_signature(self.guides[key])}
+        # Match source records to the exact audited game-mode conditions. Metadata is
+        # separate from verified walkthroughs; no fabricated steps are introduced.
+        try:manifest=json.loads((BASE/'landmark_catalog.json').read_text(encoding='utf-8'))
+        except (OSError,ValueError):manifest={}
+        self.photo_pages={key:{'id':key,'page':page_url(value['slug']),'audited_count':value.get('audited_count')}
+                          for key,value in manifest.items() if key in self.guides and page_url(value.get('slug')) and value.get('guide_signature')==guide_signature(self.guides[key])}
     def get(self,key):return self.guides.get(key,{'prep':[],'handover':[],'gather':[],'steps':[]})
 def item_locations(project,names):
     """Match literal normalized names, never infer count from stack size or FIR."""

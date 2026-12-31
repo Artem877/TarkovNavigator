@@ -13,6 +13,13 @@ from i18n import set_language
 from quest_ui import QuestPage
 from quest_card_ui import QuestCardDialog
 from catalog_data import maps_for
+from landmark_source import parse_gallery,valid_page,MAX_IMAGES
+
+def gallery_fixture(key,alt="Fixture entrance"):
+    return ('<main><h1>Test quest</h1><h2>Picture guide</h2><div class="pg"><figure class="gd">'
+            '<a href="/gorsel/b/a/ab/fixture-landmark.webp"><img src="/gorsel/k/a/ab/fixture-landmark.webp" alt="'+alt+'"></a>'
+            '<figcaption>Test caption</figcaption></figure></div><p>Pictures: <a href="https://escapefromtarkov.fandom.com/wiki/Test">Escape from Tarkov Wiki</a>, CC BY-NC-SA.</p>'
+            '<h2>Rewards</h2><a href="/#q='+key+'">Open</a></main>').encode()
 
 class QuestPhotos(unittest.TestCase):
     @classmethod
@@ -28,6 +35,7 @@ class QuestPhotos(unittest.TestCase):
             self.requests.append(key)
             QTimer.singleShot(0,browser,lambda:browser._install(key,self.fixture))
         self.mock=patch.object(PhotoBrowser,'_begin',fake_begin);self.mock.start();self.addCleanup(self.mock.stop)
+        source_mock=patch.object(PhotoBrowser,'_start_gallery',lambda self:None);source_mock.start();self.addCleanup(source_mock.stop)
     def test_online_previews_in_both_cards_without_local_files(self):
         key='59689fbd86f7740d137ebfc4'
         with tempfile.TemporaryDirectory() as d:
@@ -71,6 +79,58 @@ class QuestPhotos(unittest.TestCase):
         browser._install(url.toString(),QImage());self.assertFalse(browser.loadResource(QTextDocument.ImageResource,url).isNull())
         browser.set_online_sources(None);self.assertTrue(browser.loadResource(QTextDocument.ImageResource,url).isNull())
         browser._install(url.toString(),self.fixture);self.assertFalse(browser._cache);browser.close()
+    def test_mass_gallery_catalog_and_exact_identity(self):
+        import json
+        catalog=json.loads(Path(__file__).with_name('landmark_catalog.json').read_text(encoding='utf-8'))
+        counts=[v['audited_count'] for v in catalog.values() if v['audited_count'] is not None]
+        self.assertEqual((len(catalog),len(counts),sum(counts)),(225,202,1028))
+        for mode,expected,confirmed in [('regular',219,196),('pve',222,199),('pvp-season',213,190)]:
+            pages=GuideStore(mode).photo_pages
+            self.assertEqual(len(pages),expected);self.assertEqual(sum(p['audited_count'] is not None for p in pages.values()),confirmed)
+            self.assertTrue(all(k==v['id'] and valid_page(v['page']) for k,v in pages.items()))
+        key='6179b3bdc7560e13d23eeb8d';page=GuideStore().photo_pages[key]['page'];data=gallery_fixture(key)
+        images=parse_gallery(data,key,page);self.assertEqual(len(images),1)
+        self.assertEqual(images[0]['preview'].split('/')[-1],'fixture-landmark.webp')
+        self.assertIsNone(parse_gallery(data,'59689fbd86f7740d137ebfc4',page))
+        self.assertIsNone(parse_gallery(data.replace(b'CC BY-NC-SA',b'No license'),key,page))
+        self.assertIsNone(parse_gallery(data.replace(b'/gorsel/k/a/ab/fixture-landmark.webp',b'https://untrusted.example/x.webp'),key,page))
+        self.assertIsNone(parse_gallery(data,key,'https://asistarkov.com.evil.example/en/quest/corporate-secrets/'))
+        self.assertEqual(parse_gallery(f'<main><h2>Objectives</h2><a href="/#q={key}">Open</a></main>'.encode(),key,page),[])
+        self.assertIsNone(parse_gallery(data.replace(b'/#q=',b'/#something='),key,page))
+    def test_dynamic_gallery_painted_for_non_walkthrough_in_both_cards(self):
+        key='6179b3bdc7560e13d23eeb8d';g=GuideStore();self.assertNotIn(key,g.verified)
+        source=g.photo_pages[key];images=parse_gallery(gallery_fixture(key),key,source['page']);url=images[0]['preview']
+        with tempfile.TemporaryDirectory() as d:
+            store=QuestStore(Path(d)/'quest_status.json');q=store.by_id[key]
+            page=QuestPage(store);page.resize(1200,900);page.select_quest(key);page.show();self.app.processEvents()
+            card=QuestCardDialog(key,store,g,{m['id']:m for m in maps_for()['maps']},None);card.show();self.app.processEvents()
+            for widget in (page.objectives,card.objectives):
+                self.assertIn('Загрузка галереи',widget.toPlainText())
+                current=widget._source;self.assertEqual(current,(key,source['page']))
+                widget._store_gallery(('0'*24,source['page']),images);self.assertNotIn('Fixture entrance',widget.toPlainText())
+                widget._store_gallery(current,images);self.app.processEvents()
+                self.assertIn('Fixture entrance',widget.toPlainText())
+                resource=widget.document().resource(QTextDocument.ImageResource,QUrl(url));self.app.processEvents()
+                resource=widget.document().resource(QTextDocument.ImageResource,QUrl(url));self.assertIsInstance(resource,QImage);self.assertEqual(resource.pixelColor(0,0),self.fixture.pixelColor(0,0))
+                bar=widget.verticalScrollBar();found=False
+                for y in range(0,bar.maximum()+1,max(1,widget.viewport().height()//2)):
+                    bar.setValue(y);self.app.processEvents();grab=widget.viewport().grab().toImage()
+                    if any(abs(grab.pixelColor(x,z).red()-54)<12 and abs(grab.pixelColor(x,z).green()-179)<12 and abs(grab.pixelColor(x,z).blue()-121)<12 for z in range(8,grab.height(),12) for x in range(8,grab.width(),12)):
+                        found=True;break
+                self.assertTrue(found,'dynamic thumbnail must actually be rendered')
+            self.assertIn(url,self.requests);self.assertFalse(store.path.exists());self.assertFalse(photos(store,q))
+            card.guide_link(QUrl('navigator:online-photos'));self.assertNotIn('Fixture entrance',card.objectives.toPlainText());self.assertIsNone(card.objectives._source)
+            card.close();page.close()
+    def test_rate_limit_is_respected(self):
+        from unittest.mock import Mock
+        from PySide6.QtNetwork import QNetworkRequest,QNetworkReply
+        import time
+        browser=PhotoBrowser();reply=Mock();reply.attribute.return_value=429;reply.rawHeader.return_value=QByteArray(b'120');reply.error.return_value=QNetworkReply.UnknownContentError
+        old=PhotoBrowser._cooldown_until
+        try:
+            self.assertFalse(browser._response(reply,1024));self.assertGreater(PhotoBrowser._cooldown_until,time.monotonic()+100)
+            self.assertIsNone(browser._request('https://asistarkov.com/en/quest/corporate-secrets/',1024));self.assertIsNone(browser._manager)
+        finally:PhotoBrowser._cooldown_until=old;browser.close()
     def test_import_inline_and_isolation(self):
         key='59689fbd86f7740d137ebfc4'
         with tempfile.TemporaryDirectory() as d:

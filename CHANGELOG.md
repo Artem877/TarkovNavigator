@@ -1,3 +1,9 @@
+# v0.3.10 beta — quest guides and landmarks
+
+- Restore the landmark gallery in quest cards and pop-out cards, with local screenshot attachments, captions and previews; links to illustrated sources.
+- 17 new detailed walkthroughs, 10 existing ones updated: 27 in PvP and seasonal PvP, 26 in PvE, shown only when their audited structured conditions match.
+- Audit all 529 distinct quest IDs, preserve offline catalogues, dependencies, progress and independent UNTAR character. New season tasks await an authoritative API refresh; third-party screenshots are not bundled.
+
 # v0.3.9 beta — UNTAR character tab
 
 - Separate blue-themed UNTAR Control character with its own local quest and raid files, independent import, cards, and optional stash snapshot. No automatic transfer of main or pre-existing seasonal progress.

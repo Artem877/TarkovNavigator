@@ -97,7 +97,7 @@ class QuestPage(QWidget):
         self.mini_info=label('','muted');right.addWidget(self.mini_info)
         self.map_btn=button(tr('Показать на полной карте'),self.open_map,True);right.addWidget(self.map_btn)
         self.coverage=label('','muted');right.addWidget(self.coverage)
-        self.objectives=PhotoBrowser();self.objectives.setOpenExternalLinks(False);self.objectives.setOpenLinks(False);self.objectives.anchorClicked.connect(self.guide_link);self.objectives.setMinimumHeight(160);right.addWidget(self.objectives,1)
+        self.objectives=PhotoBrowser();self.objectives.setOpenExternalLinks(False);self.objectives.setOpenLinks(False);self.objectives.anchorClicked.connect(self.guide_link);self.objectives.gallery_changed.connect(self.refresh_gallery);self.objectives.setMinimumHeight(160);right.addWidget(self.objectives,1)
         if known_levels_first:
             # In the UNTAR profile, show instructions before the optional map preview.
             right.removeWidget(self.coverage);right.removeWidget(self.objectives)
@@ -168,6 +168,8 @@ class QuestPage(QWidget):
         if not points:self.mini_info.setText(tr('Любая локация · конкретные точки не требуются.' if q and q.get('any_location') else 'Нет нанесённых точек.'));return
         names=landmarks(points,4)
         self.mini_info.setText(tr(f'{len(points)} точек')+(tr(' · ориентиры: ')+names if names else '')+tr(' · вид сверху'))
+    def refresh_gallery(self):
+        scroll=self.objectives.verticalScrollBar().value();self.render_current_guide();self.objectives.verticalScrollBar().setValue(scroll)
     def render_current_guide(self):
         q=self.current()
         if not q:return
@@ -177,8 +179,7 @@ class QuestPage(QWidget):
             if not m:continue
             places=landmarks([p for p in m['quests'] if p['task']==q['id']])
             if places:orientations[m['name']]=places
-        self.objectives.set_online_sources(self.guides.verified.get(q['id']))
-        self.objectives.setHtml(render_guide(self.guides.get(q['id']),self.guides.verified.get(q['id']),self.stash_provider() if self.stash_provider else None,set(self.store.data['maps'].values()),orientations,self.expanded_variants,section_html(self.store,q,self.guides.verified.get(q['id']),self.objectives.online_enabled)))
+        self.objectives.setHtml(render_guide(self.guides.get(q['id']),self.guides.verified.get(q['id']),self.stash_provider() if self.stash_provider else None,set(self.store.data['maps'].values()),orientations,self.expanded_variants,self.objectives.photo_html(self.store,q,self.guides.verified.get(q['id']),self.guides.photo_pages.get(q['id']))))
     def guide_link(self,url):
         if url.toString()=='navigator:prep-variants':
             self.expanded_variants=not self.expanded_variants;self.render_current_guide()

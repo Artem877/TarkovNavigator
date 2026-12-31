@@ -1,3 +1,9 @@
+# v0.3.12 beta — expanded landmark galleries
+
+- 202 distinct quest IDs matched to credited picture guides containing 1,028 source-image references at audit time; 23 further matched index entries are checked on demand without claiming confirmed pictures.
+- Fetch the selected guide only on demand; verify the exact quest ID, game-mode signature, gallery and attribution, then render up to 12 thumbnail images inline. Existing curated captions and local attachments remain intact.
+- Rate-limit backoff, timeout/offline fallback, no background catalogue crawl and no external files bundled. Quest catalogues/conditions, profiles, progress, maps, and the 27 written walkthroughs are unchanged.
+
 # v0.3.11 beta — inline landmark previews
 
 - Show 18 attributed, directly linked screenshots in six early quest guides, including Operation Aquarius room 206, in the catalog and separate quest cards. Local attachments remain unchanged.

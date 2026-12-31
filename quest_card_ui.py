@@ -42,7 +42,7 @@ class QuestCardDialog(QDialog):
             self.reqs=line(', '.join(reqs),'muted');self.reqs.hide()
             self.req_button.toggled.connect(self.toggle_reqs);root.addWidget(self.req_button);root.addWidget(self.reqs)
         self.tabs=QTabWidget();root.addWidget(self.tabs,1)
-        self.objectives=PhotoBrowser();self.objectives.setOpenLinks(False);self.objectives.setOpenExternalLinks(False);self.objectives.anchorClicked.connect(self.guide_link)
+        self.objectives=PhotoBrowser();self.objectives.setOpenLinks(False);self.objectives.setOpenExternalLinks(False);self.objectives.anchorClicked.connect(self.guide_link);self.objectives.gallery_changed.connect(self.refresh_guide)
         self.tabs.addTab(self.objectives,tr('Подготовка и прохождение'))
         self.map_page=QWidget();self.map_layout=QVBoxLayout(self.map_page);self.map_layout.setContentsMargins(8,8,8,8)
         self.map_combo=QComboBox()
@@ -92,8 +92,7 @@ class QuestCardDialog(QDialog):
             places=landmarks([p for p in m['quests'] if p['task']==self.key])
             if places:orientations[m['name']]=places
         scroll=self.objectives.verticalScrollBar().value()
-        self.objectives.set_online_sources(self.guides.verified.get(self.key))
-        self.objectives.setHtml(render_guide(self.guides.get(self.key),self.guides.verified.get(self.key),self.stash_provider() if self.stash_provider else None,set(self.store.data['maps'].values()),orientations,self.expanded,section_html(self.store,q,self.guides.verified.get(self.key),self.objectives.online_enabled)))
+        self.objectives.setHtml(render_guide(self.guides.get(self.key),self.guides.verified.get(self.key),self.stash_provider() if self.stash_provider else None,set(self.store.data['maps'].values()),orientations,self.expanded,self.objectives.photo_html(self.store,q,self.guides.verified.get(self.key),self.guides.photo_pages.get(self.key))))
         self.objectives.verticalScrollBar().setValue(scroll)
     def guide_link(self,url):
         if url.toString()=='navigator:prep-variants':

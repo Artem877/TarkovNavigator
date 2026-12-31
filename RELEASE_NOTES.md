@@ -1,10 +1,9 @@
-# Tarkov Navigator v0.3.11 — реальные фото в карточке квеста
+# Tarkov Navigator v0.3.12 — массовое пополнение фото ориентиров
 
-- 18 онлайн-превью в шести квестах, в том числе карта общежитий, дверь комнаты 206 и запасы воды для «Водохлёба».
-- Фото появляются непосредственно в каталоге и отдельных карточках, без ручного импорта. Нажмите на картинку, чтобы открыть оригинал. Требуется доступ к сайту-источнику; при отсутствии сети сохраняются прохождение и ссылки, онлайн-фото можно скрыть.
-- Сторонние изображения не включены в установщик; авторство и источник указаны рядом. Локальные фото, прогресс, карты, основная и UNTAR-базы не меняются.
-- В остальных квестах пока сохраняются ссылки на источники или возможность добавить собственные фотографии. Поэтапное пополнение базы продолжится.
-- Штатное обновление сохраняет предыдущие настройки и данные. Установщик не подписан; проверяйте SHA-256 и источник. Проект неофициальный, не взаимодействует с процессом игры.
+- 202 уникальных квеста с подтверждёнными галереями и 1 028 ссылками на изображения на дату аудита; ещё 23 записи каталога проверяются только при открытии. 196 подтверждённых показов в PvP, 199 в PvE, 190 в UNTAR Control (одинаковые ID пересекаются между режимами). [Аудит](https://github.com/Artem877/TarkovNavigator/blob/main/PHOTO_AUDIT_2027-01-01.md).
+- Скриншоты и схемы появляются прямо в карточке, даже если у задания нет отдельного подробного прохождения. Варианты заданий перепроверяются по точным ID и совпадению условий режима; сохранены русские подписи предыдущих шести квестов, новые подписи источника могут быть на английском.
+- Фото загружаются по мере открытия заданий, без фонового перебора сайта. Нужен интернет; при недоступности внешнего источника сохраняются офлайн-карта, описание и ссылки. При HTTP 429 запросы приостанавливаются.
+- Игра, квестовые условия, сохранения, карты и независимые профили не меняются. Сторонние файлы изображений не включены в установщик. Штатное обновление сохраняет предыдущие данные; установщик не подписан, проверяйте SHA-256 и источник.
 
 ## English
-18 attributed inline online previews across six early quests, including Operation Aquarius room 206. Click a preview for its original. Internet access to the source site is required; offline guide content and source links remain available, and online images can be hidden. No external game image files are bundled. Local attachments, maps, catalogues and independent profile progress are unchanged. Other quests retain source links and manual attachments.
+202 distinct confirmed quest galleries containing 1,028 source-image references at audit time, and 23 additional on-demand candidates. The selected quest's exact ID and source attribution are validated before displaying inline thumbnails. Existing curated and local attachments remain unchanged; game-mode conditions, catalogues, maps and independent profile progress are preserved. Internet access required; offline fallback and rate-limit backoff. No external gameplay images are bundled.

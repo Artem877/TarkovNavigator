@@ -3,7 +3,7 @@ from i18n import tr,english,quest_name,secondary_name,map_name,trader_name
 from PySide6.QtCore import Qt,Signal,QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import *
-from quest_photos import PhotoDialog,section_html
+from quest_photos import PhotoDialog,PhotoBrowser,section_html
 from guide_model import render_guide
 from quest_model import STATUSES
 from prep_display import landmarks
@@ -42,7 +42,7 @@ class QuestCardDialog(QDialog):
             self.reqs=line(', '.join(reqs),'muted');self.reqs.hide()
             self.req_button.toggled.connect(self.toggle_reqs);root.addWidget(self.req_button);root.addWidget(self.reqs)
         self.tabs=QTabWidget();root.addWidget(self.tabs,1)
-        self.objectives=QTextBrowser();self.objectives.setOpenLinks(False);self.objectives.setOpenExternalLinks(False);self.objectives.anchorClicked.connect(self.guide_link)
+        self.objectives=PhotoBrowser();self.objectives.setOpenLinks(False);self.objectives.setOpenExternalLinks(False);self.objectives.anchorClicked.connect(self.guide_link)
         self.tabs.addTab(self.objectives,tr('Подготовка и прохождение'))
         self.map_page=QWidget();self.map_layout=QVBoxLayout(self.map_page);self.map_layout.setContentsMargins(8,8,8,8)
         self.map_combo=QComboBox()
@@ -92,11 +92,14 @@ class QuestCardDialog(QDialog):
             places=landmarks([p for p in m['quests'] if p['task']==self.key])
             if places:orientations[m['name']]=places
         scroll=self.objectives.verticalScrollBar().value()
-        self.objectives.setHtml(render_guide(self.guides.get(self.key),self.guides.verified.get(self.key),self.stash_provider() if self.stash_provider else None,set(self.store.data['maps'].values()),orientations,self.expanded,section_html(self.store,q,self.guides.verified.get(self.key))))
+        self.objectives.set_online_sources(self.guides.verified.get(self.key))
+        self.objectives.setHtml(render_guide(self.guides.get(self.key),self.guides.verified.get(self.key),self.stash_provider() if self.stash_provider else None,set(self.store.data['maps'].values()),orientations,self.expanded,section_html(self.store,q,self.guides.verified.get(self.key),self.objectives.online_enabled)))
         self.objectives.verticalScrollBar().setValue(scroll)
     def guide_link(self,url):
         if url.toString()=='navigator:prep-variants':
             self.expanded=not self.expanded;self.refresh_guide()
+        elif url.toString()=='navigator:online-photos':
+            self.objectives.online_enabled=not self.objectives.online_enabled;self.refresh_guide()
         elif url.toString()=='navigator:photos':
             PhotoDialog(self,self.store,self.store.by_id[self.key],self.guides.verified.get(self.key)).exec();self.refresh_guide()
         elif url.scheme() in ('https','http'):QDesktopServices.openUrl(url)

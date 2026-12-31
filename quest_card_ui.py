@@ -3,6 +3,7 @@ from i18n import tr,english,quest_name,secondary_name,map_name,trader_name
 from PySide6.QtCore import Qt,Signal,QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import *
+from quest_photos import PhotoDialog,section_html
 from guide_model import render_guide
 from quest_model import STATUSES
 from prep_display import landmarks
@@ -91,11 +92,13 @@ class QuestCardDialog(QDialog):
             places=landmarks([p for p in m['quests'] if p['task']==self.key])
             if places:orientations[m['name']]=places
         scroll=self.objectives.verticalScrollBar().value()
-        self.objectives.setHtml(render_guide(self.guides.get(self.key),self.guides.verified.get(self.key),self.stash_provider() if self.stash_provider else None,set(self.store.data['maps'].values()),orientations,self.expanded))
+        self.objectives.setHtml(render_guide(self.guides.get(self.key),self.guides.verified.get(self.key),self.stash_provider() if self.stash_provider else None,set(self.store.data['maps'].values()),orientations,self.expanded,section_html(self.store,q,self.guides.verified.get(self.key))))
         self.objectives.verticalScrollBar().setValue(scroll)
     def guide_link(self,url):
         if url.toString()=='navigator:prep-variants':
             self.expanded=not self.expanded;self.refresh_guide()
+        elif url.toString()=='navigator:photos':
+            PhotoDialog(self,self.store,self.store.by_id[self.key],self.guides.verified.get(self.key)).exec();self.refresh_guide()
         elif url.scheme() in ('https','http'):QDesktopServices.openUrl(url)
     def tab_changed(self,index):
         if self.tabs.widget(index) is self.map_page:

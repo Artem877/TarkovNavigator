@@ -3,6 +3,7 @@ from PySide6.QtCore import Qt,QAbstractTableModel,QModelIndex,QSortFilterProxyMo
 from PySide6.QtGui import QColor,QDesktopServices
 from PySide6.QtWidgets import *
 from quest_model import STATUSES,norm,matches
+from quest_photos import PhotoDialog,section_html
 from guide_model import GuideStore,render_guide
 from catalog_data import MODES,maps_for
 from mini_map import QuestMiniMap
@@ -175,10 +176,14 @@ class QuestPage(QWidget):
             if not m:continue
             places=landmarks([p for p in m['quests'] if p['task']==q['id']])
             if places:orientations[m['name']]=places
-        self.objectives.setHtml(render_guide(self.guides.get(q['id']),self.guides.verified.get(q['id']),self.stash_provider() if self.stash_provider else None,set(self.store.data['maps'].values()),orientations,self.expanded_variants))
+        self.objectives.setHtml(render_guide(self.guides.get(q['id']),self.guides.verified.get(q['id']),self.stash_provider() if self.stash_provider else None,set(self.store.data['maps'].values()),orientations,self.expanded_variants,section_html(self.store,q,self.guides.verified.get(q['id']))))
     def guide_link(self,url):
         if url.toString()=='navigator:prep-variants':
             self.expanded_variants=not self.expanded_variants;self.render_current_guide()
+        elif url.toString()=='navigator:photos':
+            q=self.current()
+            if q:
+                PhotoDialog(self,self.store,q,self.guides.verified.get(q['id'])).exec();self.render_current_guide()
         elif url.scheme() in ('https','http'):QDesktopServices.openUrl(url)
     def open_map(self):
         q=self.current();mid=self.map_combo.currentData()

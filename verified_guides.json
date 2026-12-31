@@ -1,52 +1,643 @@
 {
   "657315e4a6af4ab4b50f3459": {
-    "sources": ["https://tarkov.help/en/quest/rescue-the-mole"],
-    "steps": ["На Эпицентре доберись до здания TerraGroup.", "В подземной парковке найди группу погибших ЧВК около машины (необязательная цель).", "Отыщи тело учёного и возьми ключ от научного кабинета, если его ещё не забрали.", "Поднимись к кабинету №4, открой дверь ключом и забери жёсткий диск.", "Выйди из рейда с диском и передай его Механику."],
-    "note": "Ключ можно получить прямо в рейде; если он уже есть, проверь его в схроне."
+    "sources": [
+      "https://tarkov.help/en/quest/rescue-the-mole"
+    ],
+    "steps": [
+      "На Эпицентре доберись до здания TerraGroup.",
+      "В подземной парковке найди группу погибших ЧВК около машины (необязательная цель).",
+      "Отыщи тело учёного и возьми ключ от научного кабинета, если его ещё не забрали.",
+      "Поднимись к кабинету №4, открой дверь ключом и забери жёсткий диск.",
+      "Выйди из рейда с диском и передай его Механику."
+    ],
+    "note": "Ключ можно получить прямо в рейде; если он уже есть, проверь его в схроне.",
+    "photos": [
+      {
+        "title": "Здание TerraGroup и научный кабинет",
+        "title_en": "TerraGroup building and laboratory",
+        "url": "https://tarkov.help/en/quest/rescue-the-mole"
+      }
+    ],
+    "guide_signature": "edd0ad7a507fd1bdd692783dd02de902ef19921a0ca25f4a7f3ee4d3a5063802"
   },
   "5936da9e86f7742d65037edf": {
-    "sources": ["https://tarkov.help/en/quest/background-check", "https://www.shacknews.com/article/142545/tarkov-watch"],
-    "steps": ["Возьми ключ от спецтехники; если его нет, ищи в трёхэтажном общежитии на Таможне.", "Найди бензовоз на стройке.", "Открой водительскую кабину ключом и подбери бронзовые часы.", "Эвакуируйся с часами и сдай их Прапору."],
-    "note": "Часы появляются как квестовый предмет, не нужно искать их в обычном схроне."
+    "sources": [
+      "https://tarkov.help/en/quest/background-check",
+      "https://www.shacknews.com/article/142545/tarkov-watch"
+    ],
+    "steps": [
+      "Возьми ключ от спецтехники; если его нет, ищи в трёхэтажном общежитии на Таможне.",
+      "Найди бензовоз на стройке.",
+      "Открой водительскую кабину ключом. Бронзовые часы лежат внизу, между сиденьем и педалями.",
+      "Эвакуируйся с часами и сдай их Прапору."
+    ],
+    "note": "Часы появляются как квестовый предмет, не нужно искать их в обычном схроне.",
+    "photos": [
+      {
+        "title": "Бензовоз и место получения часов",
+        "title_en": "Fuel truck and watch location",
+        "url": "https://tarkov.help/en/quest/background-check"
+      }
+    ],
+    "guide_signature": "2b6249df1aff58a2e92fd5fcfe170cc9cab1620050fe089b1e3f1be8578f4d3a"
   },
   "59674eb386f774539f14813a": {
-    "sources": ["https://tarkovhq.dev/quest/delivery-from-the-past", "https://www.tarkovquesting.com/wiki/quests/delivery-from-the-past"],
-    "steps": ["Захвати ключ от офиса таможни и отправляйся на Таможню.", "В красном складе найди офис директора Tarcone, открой его и забери документы 0022.", "Эвакуируйся. Перед следующим рейдом проверь, что документы находятся в квестовом инвентаре.", "На Заводе доберись до комнаты отдыха на втором этаже около ворот 3.", "Заложи документы в указанной зоне и проверь оставшиеся условия задания."],
-    "note": "Задание выполняется на двух локациях. Не путай квестовый инвентарь с обычным."
+    "sources": [
+      "https://tarkovhq.dev/quest/delivery-from-the-past",
+      "https://www.tarkovquesting.com/wiki/quests/delivery-from-the-past",
+      "https://tarkov.help/en/quest/delivery-from-the-past"
+    ],
+    "steps": [
+      "Захвати ключ от офиса таможни и отправляйся на Таможню.",
+      "В красном складе найди офис директора Tarcone, открой его и забери документы 0022.",
+      "Эвакуируйся. Перед следующим рейдом проверь, что документы находятся в квестовом инвентаре.",
+      "На Заводе доберись до комнаты отдыха на втором этаже около ворот 3.",
+      "Заложи документы в указанной зоне и проверь оставшиеся условия задания."
+    ],
+    "note": "Задание выполняется на двух локациях. Не путай квестовый инвентарь с обычным.",
+    "photos": [
+      {
+        "title": "Таможенный терминал, папка и место закладки у ворот 3",
+        "title_en": "Customs terminal, folder and Gate 3 planting spot",
+        "url": "https://tarkov.help/en/quest/delivery-from-the-past"
+      }
+    ],
+    "guide_signature": "231fdf86d34b0c410350ecb7397726a73c96451e2ba3c99a911310be4cbc0ed4"
   },
   "5a68663e86f774501078f78a": {
-    "sources": ["https://kappapath.com/quests/health-care-privacy-part-2", "https://tarkov.aquapado.com/guide/en/quest/health-care-privacy-part-2/"],
-    "steps": ["Подготовь ключ от номера 306 западного крыла.", "На Берегу войди в западный корпус Санатория и поднимись на третий этаж.", "Открой номер 306 и осмотри подоконник: там лежат документы 0060.", "Эвакуируйся с папкой и передай её Терапевту."],
-    "note": "Проверь требуемый статус эвакуации в текущей версии; в снимке API указаны «Выжил» или «Пробежка»."
+    "sources": [
+      "https://kappapath.com/quests/health-care-privacy-part-2",
+      "https://tarkov.aquapado.com/guide/en/quest/health-care-privacy-part-2/",
+      "https://tarkov.help/en/quest/health-care-privacy-part-2"
+    ],
+    "steps": [
+      "Подготовь ключ от номера 306 западного крыла. Если его нет, проверь места появления рядом с машинами скорой помощи и внутри них.",
+      "На Берегу войди в западный корпус Санатория и поднимись на третий этаж.",
+      "Открой номер 306 и осмотри подоконник: там лежат документы 0060.",
+      "Эвакуируйся с папкой и передай её Терапевту."
+    ],
+    "note": "Допустимые статусы по снимку PvP и сезонного режима: «Выжил» или «Пробежка». Сверяй условия в игре.",
+    "photos": [
+      {
+        "title": "Ключ, западное крыло, комната 306 и папка",
+        "title_en": "Key, west wing, room 306 and folder",
+        "url": "https://tarkov.help/en/quest/health-care-privacy-part-2"
+      }
+    ],
+    "guide_signature": "cff1bbce6c86fbabe1ff1ec40616dc493ba8789a20123de138d831c23c02dc4d"
   },
   "5a68665c86f774255929b4c7": {
-    "sources": ["https://kappapath.com/quests/health-care-privacy-part-3"],
-    "steps": ["На Лесу ищи фургон у восточного берега озера неподалёку от лагеря военных.", "Подойди к машине для регистрации посещения.", "Взаимодействуй с правой сдвижной дверью, чтобы взять образец.", "Выйди с образцом и передай его Терапевту."],
-    "note": "Образец относится к квестовому инвентарю."
+    "sources": [
+      "https://kappapath.com/quests/health-care-privacy-part-3",
+      "https://tarkov.help/en/quest/health-care-privacy-part-3"
+    ],
+    "steps": [
+      "На Лесу ищи частично затопленный фургон у берега озера в районе лесопилки и лагеря военных.",
+      "Подойди к машине для регистрации посещения.",
+      "Взаимодействуй с правой сдвижной дверью, чтобы взять образец.",
+      "Выйди с образцом и передай его Терапевту."
+    ],
+    "note": "Образец относится к квестовому инвентарю.",
+    "photos": [
+      {
+        "title": "Фургон в озере и дверь для взятия образца",
+        "title_en": "Van in the lake and sampling door",
+        "url": "https://tarkov.help/en/quest/health-care-privacy-part-3"
+      }
+    ],
+    "guide_signature": "64ef4a7d3a956493932fc6fa7d49a193dc86643e9d62c427d3e5ed15441a9cd2"
   },
   "5fd9fad9c1ce6b1a3b486d00": {
-    "sources": ["https://www.shacknews.com/article/145095/how-to-complete-search-mission-in-escape-from-tarkov", "https://www.tarkovhead.com/en/quest/regular/search-mission"],
-    "steps": ["На Лесу найди исчезнувшую колонну Прапора на дороге в северной части карты.", "Подойди к машинам колонны до регистрации цели.", "Посети лагерь USEC в северо-западном секторе, подходя к грузовикам в его южной части.", "Проверь обе цели, эвакуируйся и заверши задание у Прапора."],
-    "note": "На западном и северо-западном подходах к лагерю есть мины; ориентируйся на предупреждения карты."
+    "sources": [
+      "https://www.shacknews.com/article/145095/how-to-complete-search-mission-in-escape-from-tarkov",
+      "https://www.tarkovhead.com/en/quest/regular/search-mission",
+      "https://tarkov.help/en/quest/search-mission"
+    ],
+    "steps": [
+      "На Лесу найди исчезнувшую колонну Прапора на дороге в северной части карты.",
+      "Подойди к машинам колонны до регистрации цели.",
+      "Посети лагерь USEC в северо-западном секторе, подходя к грузовикам в его южной части.",
+      "По возможности посети обе точки за один рейд, проверь их регистрацию и заверши задание у Прапора."
+    ],
+    "note": "На западном и северо-западном подходах к лагерю есть мины; ориентируйся на предупреждения карты.",
+    "photos": [
+      {
+        "title": "Колонна Прапора и временный лагерь USEC",
+        "title_en": "Prapor convoy and temporary USEC camp",
+        "url": "https://tarkov.help/en/quest/search-mission"
+      }
+    ],
+    "guide_signature": "b95e43f0787b9fb30ef3aec0dd70bac11d5abd6b48171673137b36dc6d3d2ecf"
   },
   "5d2495a886f77425cd51e403": {
-    "sources": ["https://tarkov.help/en/quest/introduction"],
-    "steps": ["На Лесу найди обломки самолёта.", "Рядом отыщи деревянный охотничий помост Егеря.", "Под помостом забери зашифрованное письмо.", "Эвакуируйся и сдай письмо Механику."],
-    "note": "Специальный ключ для этого задания в источнике не указан."
+    "sources": [
+      "https://tarkov.help/en/quest/introduction"
+    ],
+    "steps": [
+      "На Лесу найди обломки самолёта.",
+      "Рядом отыщи деревянный охотничий помост Егеря.",
+      "Под помостом забери зашифрованное письмо.",
+      "Эвакуируйся и сдай письмо Механику."
+    ],
+    "note": "Специальный ключ для этого задания в источнике не указан.",
+    "photos": [
+      {
+        "title": "Помост Егеря и письмо",
+        "title_en": "Jaeger stand and letter",
+        "url": "https://tarkov.help/en/quest/introduction"
+      }
+    ],
+    "guide_signature": "744c0cb15dcd4a60205bae26694064aaae50b70592f0d7cf559d765d055eefb3"
   },
   "657315ddab5a49b71f098853": {
-    "sources": ["https://tarkov.help/en/quest/first-in-line", "https://tarkov.dev/task/first-in-line"],
-    "steps": ["На Эпицентре посети медицинский пост МЧС у соответствующей точки эвакуации.", "Собери три подходящих медицинских предмета со статусом «найдено в рейде» или проверь уже имеющиеся.", "Если собираешь их в рейде, выйди со статусом, сохраняющим отметку «найдено в рейде».", "Передай Терапевту три подходящих предмета."],
-    "note": "Список допустимых вариантов берётся из снимка API, ниже."
+    "sources": [
+      "https://tarkov.help/en/quest/first-in-line",
+      "https://tarkov.dev/task/first-in-line"
+    ],
+    "steps": [
+      "На Эпицентре посети медицинский пост МЧС у соответствующей точки эвакуации.",
+      "Собери три подходящих медицинских предмета со статусом «найдено в рейде» или проверь уже имеющиеся.",
+      "Если собираешь их в рейде, выйди со статусом, сохраняющим отметку «найдено в рейде».",
+      "Передай Терапевту три подходящих предмета."
+    ],
+    "note": "Список допустимых вариантов берётся из снимка API, ниже.",
+    "photos": [
+      {
+        "title": "Медпункт на Эпицентре",
+        "title_en": "Ground Zero medical post",
+        "url": "https://tarkov.help/en/quest/first-in-line"
+      }
+    ],
+    "guide_signature": "e6a665ece74e89aa792130db069b947ff8f3460118358698e814e9eb4b1a3840"
   },
   "657315df034d76585f032e01": {
-    "sources": ["https://tarkov.help/en/quest/shooting-cans"],
-    "steps": ["На Эпицентре поднимись в здании Empire до позиции стационарного оружия на пятом этаже.", "Посети позицию АГС на втором этаже Capital Insight.", "Выполни указанную в счётчике цель по пяти игровым противникам на Эпицентре.", "Проверь регистрацию обеих точек и счётчик задания."],
-    "note": "Порядок посещения двух точек свободный."
+    "sources": [
+      "https://tarkov.help/en/quest/shooting-cans"
+    ],
+    "steps": [
+      "На Эпицентре поднимись в здании Empire до позиции стационарного оружия на пятом этаже.",
+      "Посети позицию АГС на втором этаже Capital Insight.",
+      "Выполни указанную в счётчике цель по пяти игровым противникам на Эпицентре.",
+      "Проверь регистрацию обеих точек и счётчик задания."
+    ],
+    "note": "Порядок посещения двух точек свободный.",
+    "photos": [
+      {
+        "title": "Две квестовые позиции на Эпицентре",
+        "title_en": "Two quest locations on Ground Zero",
+        "url": "https://tarkov.help/en/quest/shooting-cans"
+      }
+    ],
+    "guide_signature": "98aedb5b06d38d33af072dc0ad022870cf4897a04e4e61e1b6e67f9e2ef52c5c"
   },
   "596b43fb86f77457ca186186": {
-    "sources": ["https://tarkov.help/en/quest/the-extortionist"],
-    "steps": ["Если нет неизвестного ключа, проверь тело связного за гаражами на Таможне.", "Отыщи запертую бытовку в районе котельной у резервуара.", "Открой бытовку и осмотри участок пола под тряпкой в центре.", "Забери папку, эвакуируйся и передай её Лыжнику."],
-    "note": "Если ключ уже забрали, понадобится другой ключ или следующий рейд."
+    "sources": [
+      "https://tarkov.help/en/quest/the-extortionist"
+    ],
+    "steps": [
+      "Если нет неизвестного ключа, проверь тело связного за гаражами на Таможне.",
+      "Отыщи запертую бытовку в районе котельной у резервуара.",
+      "Открой бытовку и осмотри участок пола под тряпкой в центре.",
+      "Забери папку, эвакуируйся и передай её Лыжнику."
+    ],
+    "note": "Если ключ уже забрали, понадобится другой ключ или следующий рейд.",
+    "photos": [
+      {
+        "title": "Запертая бытовка и место поиска папки",
+        "title_en": "Locked cabin and document location",
+        "url": "https://tarkov.help/en/quest/the-extortionist"
+      }
+    ],
+    "guide_signature": "516b2f007f3d9adb87065e2a02cf630bed99e6f52cfdf7f86727b2616158ca63"
+  },
+  "59689fbd86f7740d137ebfc4": {
+    "sources": [
+      "https://tarkov.help/en/quest/operation-aquarius-part-1",
+      "https://asistarkov.com/en/quest/operation-aquarius/"
+    ],
+    "steps": [
+      "Подготовь ключ от комнаты 206 общежития и отправляйся на Таможню.",
+      "Найди именно двухэтажное общежитие, поднимись на второй этаж и открой комнату 206. Зайди внутрь, чтобы засчиталось посещение запасов воды.",
+      "Передай Терапевту три подходящих предмета с питьевой водой с отметкой «найдено в рейде». Полный список вариантов указан ниже."
+    ],
+    "steps_en": [
+      "Bring the dorm room 206 key to Customs.",
+      "Enter the two-storey dormitory, go to the second floor and unlock room 206. Step inside to register the water stockpile.",
+      "Hand over three eligible drinking-water items found in raid; see the full list below."
+    ],
+    "photos": [
+      {
+        "title": "Двухэтажное общежитие и комната 206",
+        "title_en": "Two-storey dormitory and room 206",
+        "url": "https://tarkov.help/en/quest/operation-aquarius-part-1"
+      }
+    ],
+    "note": "Воду не нужно забирать именно из комнаты 206. Объект посещения и сдаваемые предметы — разные цели.",
+    "note_en": "The visit and the handover are separate objectives; the drinking water does not have to come from room 206.",
+    "guide_signature": "6fc487c81af162769809d7bb8f2668edc81f08b191c6dc26242ea0261073d159"
+  },
+  "657315e270bb0b8dba00cc48": {
+    "sources": [
+      "https://capless.gg/guides/news/burning-rubber-quest-guide"
+    ],
+    "steps": [
+      "На Эпицентре найди дорогу между зданиями TerraGroup и Empire.",
+      "У полицейского заграждения ищи чёрный внедорожник — Police Cordon V-Ex.",
+      "Заплати за эвакуацию, дождись окончания отсчёта рядом с машиной и покинь локацию через этот выход."
+    ],
+    "steps_en": [
+      "On Ground Zero, locate the street between TerraGroup and Empire.",
+      "Look for the black SUV by the police barricade: Police Cordon V-Ex.",
+      "Pay the current extraction fee and wait near the vehicle until extraction completes."
+    ],
+    "photos": [
+      {
+        "title": "Машина у полицейского кордона",
+        "title_en": "Vehicle at the police cordon",
+        "url": "https://capless.gg/guides/news/burning-rubber-quest-guide"
+      }
+    ],
+    "note": "Цена зависит от условий и репутации Скупщика; если машина уже уехала, потребуется другой рейд.",
+    "note_en": "The fare varies; if the vehicle is absent, try another raid.",
+    "guide_signature": "85e52d819d7ace5269ff1a3183bb2076d4d8ab157f642127de4d32d4e95727fc"
+  },
+  "657315e1dccd301f1301416a": {
+    "sources": [
+      "https://www.tarkovhead.com/en/quest/pve/luxurious-life"
+    ],
+    "steps": [
+      "На Эпицентре найди винный магазин ASAP Winery напротив комплекса TerraGroup.",
+      "Зайди внутрь и осмотри стеллажи у большой барной стойки, а также другие места появления бутылки Le Jean, показанные в источнике.",
+      "Забери квестовую бутылку, эвакуируйся и передай её Прапору."
+    ],
+    "steps_en": [
+      "On Ground Zero, locate ASAP Winery opposite the TerraGroup complex.",
+      "Search the shelving by the large bar and the other pictured Le Jean spawn locations.",
+      "Take the quest bottle, extract and hand it over to Prapor."
+    ],
+    "photos": [
+      {
+        "title": "Вход в ASAP Winery и места появления вина",
+        "title_en": "ASAP Winery and wine spawn locations",
+        "url": "https://www.tarkovhead.com/en/quest/pve/luxurious-life"
+      }
+    ],
+    "note": "Место появления бутылки меняется от рейда к рейду.",
+    "note_en": "The bottle has multiple possible spawn locations.",
+    "guide_signature": "b3a397b7314f74605152a07ec0f03c43bc8f0a88e357e029f374eec7d1db73da"
+  },
+  "639135d89444fb141f4e6eea": {
+    "sources": [
+      "https://www.tarkovhead.com/en/quest/regular/population-census"
+    ],
+    "steps": [
+      "На Улицах Таркова найди здание жилищной конторы по ориентиру Pharmacy 1 на карте.",
+      "На первом этаже осмотри кабинеты справа от входа, полку за стойкой приёмной у лестницы и стол в дальнем кабинете слева.",
+      "Если журнал не найден, проверь остальные места появления на иллюстрациях источника. Забери журнал, эвакуируйся и сдай Терапевту."
+    ],
+    "steps_en": [
+      "On Streets of Tarkov, locate the housing office near the Pharmacy 1 map landmark.",
+      "Search the offices on the right, the shelf behind reception near the stairs, and the far left office desk.",
+      "If the journal is absent, check the remaining pictured spawn points. Extract with the journal and hand it over to Therapist."
+    ],
+    "photos": [
+      {
+        "title": "Здание ЖКУ, вход и варианты спавна журнала",
+        "title_en": "Housing office, entrance and journal spawns",
+        "url": "https://www.tarkovhead.com/en/quest/regular/population-census"
+      }
+    ],
+    "note": "Журнал появляется в одном из нескольких мест.",
+    "note_en": "The journal can spawn in several places.",
+    "guide_signature": "f51eae21e13ea9ae8dc00d4f44ec9938a05a0db19c711c8c303b25a725f10a5f"
+  },
+  "5a68661a86f774500f48afb0": {
+    "sources": [
+      "https://tarkov.help/en/quest/health-care-privacy-part-1"
+    ],
+    "steps": [
+      "Возьми четыре маркера MS2000 и отправляйся на Берег.",
+      "Отметь машину около Санатория между корпусами, две машины около тоннеля и четвёртую возле богатых коттеджей.",
+      "Проверь, что засчитаны все четыре отдельные цели."
+    ],
+    "steps_en": [
+      "Bring four MS2000 markers to Shoreline.",
+      "Mark the ambulance between the resort wings, the two near the tunnel and the fourth by the cottages.",
+      "Check that all four objectives have registered."
+    ],
+    "photos": [
+      {
+        "title": "Все четыре машины скорой помощи",
+        "title_en": "All four ambulance locations",
+        "url": "https://tarkov.help/en/quest/health-care-privacy-part-1"
+      }
+    ],
+    "note": "Нумерация машин в разных руководствах может отличаться: сверяй ориентиры и счётчик, а не порядковые номера.",
+    "note_en": "Guides may number the ambulances differently; use the actual landmarks and quest counter.",
+    "guide_signature": "581775aceb6a28cb6d7f62210b8c0d0e013b8b87ce4418e5e2e91b4474936267"
+  },
+  "5979f9ba86f7740f6c3fe9f2": {
+    "sources": [
+      "https://tarkov.help/en/quest/chemical-part-1"
+    ],
+    "steps": [
+      "Найди ключ от комнаты 220 общежития для передачи Лыжнику.",
+      "На Таможне найди железнодорожный вагон рядом со складом №7.",
+      "Внутри осмотри пространство за деревянным ящиком, под поддоном с кирпичами и под ящиками. Забери папку 0013.",
+      "Эвакуируйся с документами и сдай Лыжнику папку и ключ."
+    ],
+    "steps_en": [
+      "Obtain the dorm room 220 key for Skier.",
+      "On Customs, find the railcar beside warehouse 7.",
+      "Look behind the wooden crate, under the brick pallet and beneath the boxes for folder 0013.",
+      "Extract with the folder and hand over both the folder and key."
+    ],
+    "photos": [
+      {
+        "title": "Вагон у склада №7 и варианты спавна папки",
+        "title_en": "Railcar by warehouse 7 and folder spawns",
+        "url": "https://tarkov.help/en/quest/chemical-part-1"
+      }
+    ],
+    "note": "Ключ от комнаты 220 нужен для сдачи; папку ищут в вагоне, а не в самой комнате.",
+    "note_en": "The key is a handover item; the folder is in the railcar, not dorm room 220.",
+    "guide_signature": "524fa1fa21a158d18a51462ab578f8ef87d177ee66d79fac3724bfc58e5196ee"
+  },
+  "59675d6c86f7740a842fc482": {
+    "sources": [
+      "https://tarkov.help/en/quest/ice-cream-cones"
+    ],
+    "steps": [
+      "Собери три магазина 6Л31 на 60 патронов с отметкой «найдено в рейде».",
+      "Если ищешь их на Лесу, проверь закрытую часть бункера ЗБ-014: бочки и пол рядом с ними. Для доступа пригодится ключ ЗБ-014.",
+      "Передай три подходящих магазина Прапору."
+    ],
+    "steps_en": [
+      "Collect three found-in-raid 60-round 6L31 magazines.",
+      "If searching on Woods, check the locked ZB-014 bunker, especially the barrels and the nearby floor. The ZB-014 key provides access.",
+      "Hand the three qualifying magazines over to Prapor."
+    ],
+    "photos": [
+      {
+        "title": "Бункер ЗБ-014 и возможное место появления магазинов",
+        "title_en": "ZB-014 bunker and possible magazine spawns",
+        "url": "https://tarkov.help/en/quest/ice-cream-cones"
+      }
+    ],
+    "note": "По снимку условий поиск ключа и посещение бункера необязательны. Можно сдать подходящие магазины, полученные другими способами.",
+    "note_en": "The key and bunker visit are optional in the current snapshot; eligible magazines obtained elsewhere also count.",
+    "guide_signature": "20a498754f82cddb8d642c492d3aaa7ea33eb4d49725f9addf38874a607ab155"
+  },
+  "59689ee586f7740d1570bbd5": {
+    "sources": [
+      "https://tarkov.help/en/quest/sanitary-standards-part-1"
+    ],
+    "steps": [
+      "Подготовь два газоанализатора с отметкой «найдено в рейде» для сдачи Терапевту.",
+      "Возьми ещё один газоанализатор для закладки на дневном Заводе.",
+      "Посети помещение с газоанализаторами, затем найди медицинскую лабораторию на втором этаже и заложи прибор в отмеченной зоне.",
+      "Убедись, что посещение, закладка и сдача засчитаны."
+    ],
+    "steps_en": [
+      "Collect two found-in-raid gas analyzers to hand over to Therapist.",
+      "Bring one additional analyzer to daytime Factory for planting.",
+      "Visit the analyzer room, then find the second-floor medical lab and plant the device at the marked spot.",
+      "Check that the visit, planting and handover are complete."
+    ],
+    "photos": [
+      {
+        "title": "Место закладки газоанализатора на Заводе",
+        "title_en": "Gas analyzer planting location on Factory",
+        "url": "https://tarkov.help/en/quest/sanitary-standards-part-1"
+      }
+    ],
+    "note": "Всего нужны три прибора для разных целей; отметка «найдено в рейде» требуется для двух сдаваемых.",
+    "note_en": "Three analyzers are needed for separate objectives; the two handover items require found-in-raid status.",
+    "guide_signature": "eb675204319fe7214b2faf7528611ab66f79ac06af5ed6e7bb2b74ff61fa1e07"
+  },
+  "64f5aac4b63b74469b6c14c2": {
+    "sources": [
+      "https://www.tarkovhead.com/en/quest/regular/glory-to-cpsu",
+      "https://www.tarkovhead.com/en/quest/pve/glory-to-cpsu-part-1"
+    ],
+    "steps": [
+      "На Улицах Таркова найди музей возле Камчатской улицы.",
+      "Поднимись на второй этаж, найди комнату с кухней. Проверь открытый кухонный ящик, место за плюшевым медведем, нижние отделения стеклянного шкафа и книжной полки.",
+      "Забери журнал и доставь Прапору. При желании посети квартиру его знакомого на Чеканной, если эта необязательная цель ещё не закрыта."
+    ],
+    "steps_en": [
+      "Locate the museum near Kamchatskaya Street on Streets of Tarkov.",
+      "Go to the second floor. Check the kitchen drawer, behind the teddy bear, and the lower compartments of the glass cabinet and bookshelf.",
+      "Extract with the journal and deliver it to Prapor. Optionally visit the apartment on Chekannaya if that objective is still open."
+    ],
+    "photos": [
+      {
+        "title": "Музей, путь на второй этаж и четыре спавна журнала",
+        "title_en": "Museum, second-floor room and four journal spawns",
+        "url": "https://www.tarkovhead.com/en/quest/regular/glory-to-cpsu"
+      }
+    ],
+    "note": "Квартиру не следует путать с основным местом поиска журнала — музеем.",
+    "note_en": "The apartment is not the main journal location; search the museum.",
+    "guide_signature": "a3b536e0109ec95e7274089ce255d9116e99e359674d7d950b4f760440016780"
+  },
+  "639135b04ed9512be67647d7": {
+    "sources": [
+      "https://www.tarkovhead.com/en/quest/pve/glory-to-cpsu-part-1"
+    ],
+    "steps": [
+      "Найди жилой дом Чеканная 15 на Улицах Таркова.",
+      "Используй западную лестницу, поднимись на третий этаж и пройди через отверстие в полу комнаты №5 на второй этаж.",
+      "Посети нужную квартиру до регистрации цели и эвакуируйся согласно условиям задания."
+    ],
+    "steps_en": [
+      "Find the Chekannaya 15 apartment building on Streets of Tarkov.",
+      "Use the western stairway to the third floor and descend through the opening in cell 5 to reach the second floor.",
+      "Visit the apartment until the objective registers, then extract according to the quest conditions."
+    ],
+    "photos": [
+      {
+        "title": "Дом Чеканная 15, путь через комнату №5",
+        "title_en": "Chekannaya 15 and the route through cell 5",
+        "url": "https://www.tarkovhead.com/en/quest/pve/glory-to-cpsu-part-1"
+      }
+    ],
+    "guide_signature": "fb6150a83445426b29006d56ecee4dce70966fc1b98a55b74ff707d625cdeb85"
+  },
+  "5979eee086f774311955e614": {
+    "sources": [
+      "https://tarkov.help/en/quest/golden-swag",
+      "https://www.tarkovhead.com/en/quest/regular/golden-swag"
+    ],
+    "steps": [
+      "Возьми ключ от комнаты 303 и обычную бензиновую зажигалку Zibbo.",
+      "На Таможне поднимись на третий этаж трёхэтажного общежития, открой комнату 303 и забери золотую зажигалку со стола.",
+      "Положи обычную Zibbo в зоне закладки в той же комнате. Выйди с золотой зажигалкой и передай её Лыжнику."
+    ],
+    "steps_en": [
+      "Bring the dorm room 303 key and a regular Zibbo lighter.",
+      "On Customs, enter room 303 on the third floor of the three-storey dorm and collect the golden lighter from the desk.",
+      "Plant the regular Zibbo at the designated spot in the same room, then extract with the golden lighter and hand it over to Skier."
+    ],
+    "photos": [
+      {
+        "title": "Трёхэтажное общежитие, комната 303 и зажигалка",
+        "title_en": "Three-storey dorm, room 303 and lighter",
+        "url": "https://tarkov.help/en/quest/golden-swag"
+      }
+    ],
+    "guide_signature": "2f5e24e7cea016eebc30e4844cfd17a247d2aeee7750b908ab361b1045dead19",
+    "note": "В актуальном прохождении закладка находится в комнате 303. Снимок API по-прежнему содержит ключ от времянки трейлерного парка; это расхождение источников, уточни условия в игре.",
+    "note_en": "Current walkthroughs put the planting location in room 303. The API still lists a trailer park cabin key; check the in-game objective before bringing it."
+  },
+  "5967530a86f77462ba22226b": {
+    "sources": [
+      "https://tarkov.help/en/quest/bad-rep-evidence"
+    ],
+    "steps": [
+      "Подготовь ключ от времянки на заводской зоне Таможни.",
+      "В заводской зоне найди небольшую бытовку, стоящую на синем контейнере. Открой её ключом и забери кейс 0031 со стола.",
+      "Эвакуируйся с документами и сдай их Прапору."
+    ],
+    "steps_en": [
+      "Bring the portable bunkhouse key.",
+      "In the Customs industrial area, locate the cabin perched on a blue container. Unlock it and collect folder 0031 from the table.",
+      "Extract with the documents and hand them over to Prapor."
+    ],
+    "photos": [
+      {
+        "title": "Времянка на синем контейнере и папка 0031",
+        "title_en": "Cabin on the blue container and folder 0031",
+        "url": "https://tarkov.help/en/quest/bad-rep-evidence"
+      }
+    ],
+    "guide_signature": "d115a7c8cbb64cccda13dc3d3cc97e5ed7eeb4dd1b072640c7db7a8f2c76d601",
+    "note": "Посещение запертого офиса на Заводе и поиск самого ключа — необязательные цели по снимку.",
+    "note_en": "The Factory locked-office visit and finding the key itself are optional in the snapshot."
+  },
+  "5969f9e986f7741dde183a50": {
+    "sources": [
+      "https://tarkov.help/en/quest/pharmacist"
+    ],
+    "steps": [
+      "Подготовь ключ от комнаты 114. Один из возможных спавнов — куртка в багажнике автомобиля у блокпоста на Таможне.",
+      "В двухэтажном общежитии открой комнату 114 на первом этаже. Забери кейс с прибором, лежащий на сейфе.",
+      "Эвакуируйся и передай кейс Терапевту."
+    ],
+    "steps_en": [
+      "Obtain the room 114 key. One possible spawn is a jacket in the car trunk near the Customs checkpoint.",
+      "Unlock room 114 on the ground floor of the two-storey dormitory. Take the instrument case from the safe.",
+      "Extract and hand the case over to Therapist."
+    ],
+    "photos": [
+      {
+        "title": "Ключ 114, двухэтажное общежитие и кейс на сейфе",
+        "title_en": "Room 114 key, two-storey dorm and case on safe",
+        "url": "https://tarkov.help/en/quest/pharmacist"
+      }
+    ],
+    "guide_signature": "0664e40c8b00c3193c26bb3bb5ca816ddd27c311d60be04de49b15e7907e9f83",
+    "note": "Посещение автомобиля фельдшера отмечено необязательным.",
+    "note_en": "The paramedic car visit is marked optional."
+  },
+  "596a0e1686f7741ddf17dbee": {
+    "sources": [
+      "https://tarkov.help/en/quest/supply-plans"
+    ],
+    "steps": [
+      "На Лесу доберись до лесопилки и найди бытовку №3.",
+      "Загляни под кровать и возьми квестовую папку 0052.",
+      "Эвакуируйся с папкой и передай её Терапевту, если выполняешь «Планы снабжения»."
+    ],
+    "steps_en": [
+      "On Woods, locate cabin 3 at the sawmill.",
+      "Look below the bed for quest folder 0052.",
+      "Extract and hand the folder over to Therapist if completing Supply Plans."
+    ],
+    "photos": [
+      {
+        "title": "Бытовка №3 на лесопилке и папка под кроватью",
+        "title_en": "Sawmill cabin 3 and folder under the bed",
+        "url": "https://tarkov.help/en/quest/supply-plans"
+      }
+    ],
+    "guide_signature": "791102e4d022347656ae1941473414c77287d744f2855ab06812b03f0a981ca6",
+    "note": "Передача этой же папки Лыжнику относится к альтернативному заданию «Своего рода саботаж». Выбери, кому её отдавать, до сдачи.",
+    "note_en": "Handing the same folder to Skier belongs to the alternate quest Kind of Sabotage; choose the recipient before handover."
+  },
+  "596a101f86f7741ddb481582": {
+    "sources": [
+      "https://tarkov.help/en/quest/supply-plans"
+    ],
+    "steps": [
+      "Если папка 0052 ещё не получена, ищи её под кроватью в бытовке №3 на лесопилке на Лесу (задание «Планы снабжения»).",
+      "Эвакуируйся с папкой и передай её Лыжнику для завершения «Своего рода саботаж»."
+    ],
+    "steps_en": [
+      "If folder 0052 has not been collected, look below the bed in sawmill cabin 3 on Woods (Supply Plans).",
+      "Extract and hand it to Skier to complete Kind of Sabotage."
+    ],
+    "photos": [
+      {
+        "title": "Место получения общей папки 0052",
+        "title_en": "Shared folder 0052 location",
+        "url": "https://tarkov.help/en/quest/supply-plans"
+      }
+    ],
+    "guide_signature": "bbe9002a434fd74f9c36c745bd188a7a07a66eb8a1e3732c0367a367feaba231",
+    "note": "У этого задания собственная цель — сдача уже найденной папки; не нужно искать вторую папку.",
+    "note_en": "This quest has a handover objective for the shared folder, not a second folder."
+  },
+  "5ede55112c95834b583f052a": {
+    "sources": [
+      "https://tarkov.help/en/quest/the-bunker-part-1"
+    ],
+    "steps": [
+      "На Резерве спустись в подземный бункер, например через подвал здания госпиталя «Белый слон».",
+      "Пройди к подземной комнате управления, сверяя путь по иллюстрациям.",
+      "Посети пять гермозатворов: госпиталя (Белый слон), учебного корпуса (Чёрный слон), двух казарм (Чёрная и Белая пешки) и ЦКВП (Белый король).",
+      "Сверь все семь условий с текущим счётчиком квеста."
+    ],
+    "steps_en": [
+      "Descend into the Reserve underground bunker, for example via the White Bishop hospital basement.",
+      "Locate the underground control room using the illustrated route.",
+      "Visit all five blast-door objectives: White Bishop, Black Bishop, Black Pawn, White Pawn and White King.",
+      "Check all seven objectives against the in-game counter."
+    ],
+    "photos": [
+      {
+        "title": "Вход под госпиталем, комната управления и пять гермозатворов",
+        "title_en": "Hospital entrance, control room and five blast doors",
+        "url": "https://tarkov.help/en/quest/the-bunker-part-1"
+      }
+    ],
+    "guide_signature": "f238f6ed632136d80b5071f3295352a0f630b6f425071fc5e129d9411781554a",
+    "note": "У текущего объединённого задания семь целей, не только первые две из старых руководств.",
+    "note_en": "The current combined quest has seven objectives, not only the two described in older guides."
+  },
+  "5ede567cfa6dc072ce15d6e3": {
+    "sources": [
+      "https://tarkov.help/en/quest/the-bunker-part-1"
+    ],
+    "steps": [
+      "На Резерве в подземном комплексе найди гермозатворы у Белого и Чёрного слонов.",
+      "Затем посети гермозатворы у Чёрной и Белой пешек и Белого короля.",
+      "Проверь пять отметок посещения и эвакуируйся по условиям задания."
+    ],
+    "steps_en": [
+      "In the Reserve underground complex, visit the blast doors at White and Black Bishop.",
+      "Visit the doors at Black Pawn, White Pawn and White King.",
+      "Check all five visits and extract according to the quest conditions."
+    ],
+    "photos": [
+      {
+        "title": "Пять гермозатворов: фотографии входов и проходов",
+        "title_en": "Five blast doors: entrances and routes",
+        "url": "https://tarkov.help/en/quest/the-bunker-part-1"
+      }
+    ],
+    "guide_signature": "911e2ca3ded9ff4fdad4df63d020e594d62c512755b43993b7c225ba3ab474da",
+    "note": "Объединённое руководство в источнике показывает те же пять мест; здесь ориентируйся на условия именно второй части.",
+    "note_en": "The combined walkthrough shows the same five locations; follow the objectives specific to part 2."
   }
 }
